@@ -9,7 +9,7 @@ import {
   PackagePlus,
   RefreshCw,
 } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './Inventory.css';
 
 export default function Inventory({ onNavigate }) {

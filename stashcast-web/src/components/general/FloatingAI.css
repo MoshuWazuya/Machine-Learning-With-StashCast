@@ -294,6 +294,14 @@
   padding-left: 1.125rem;
 }
 
+.floating-ai-markdown ul {
+  list-style: disc;
+}
+
+.floating-ai-markdown ol {
+  list-style: decimal;
+}
+
 .floating-ai-markdown li + li {
   margin-top: 0.25rem;
 }

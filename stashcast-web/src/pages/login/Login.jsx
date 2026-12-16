@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CircleAlert } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './Login.css';
 
 export default function Login() {

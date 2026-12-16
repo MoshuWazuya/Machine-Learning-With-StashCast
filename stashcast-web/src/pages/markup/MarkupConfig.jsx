@@ -1,6 +1,6 @@
 import { useState, useEffect, Fragment } from 'react';
 import { ChevronDown, ChevronUp, CheckCircle2, CircleAlert, RefreshCw } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './MarkupConfig.css';
 
 export default function MarkupConfig() {

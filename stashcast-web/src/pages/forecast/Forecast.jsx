@@ -16,8 +16,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { supabase } from './supabase';
-import { ML_API } from './api';
+import { supabase } from '@/lib/supabase';
+import { ML_API } from '@/lib/api';
 import './Forecast.css';
 
 const HORIZON_OPTIONS = [

@@ -10,7 +10,7 @@ import {
   RotateCcw,
   CircleAlert,
 } from 'lucide-react';
-import { ML_API } from './api';
+import { ML_API } from '@/lib/api';
 import './FloatingAI.css';
 
 const QUICK_PROMPTS = [

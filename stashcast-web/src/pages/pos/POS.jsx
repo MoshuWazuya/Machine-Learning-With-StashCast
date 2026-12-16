@@ -10,7 +10,7 @@ import {
   CircleAlert,
   RefreshCw,
 } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './POS.css';
 
 // Local YYYY-MM-DD so late-night/early-morning MYT sales get the right date

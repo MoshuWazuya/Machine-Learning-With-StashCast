@@ -11,7 +11,7 @@ import {
   CircleAlert,
   RefreshCw,
 } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './SalesImport.css';
 
 const PAGE_SIZE = 15;

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Sun, Moon, X, CheckCircle2, CircleAlert, RefreshCw } from 'lucide-react';
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 import './Settings.css';
 
 const DEFAULT_PREFS = {
