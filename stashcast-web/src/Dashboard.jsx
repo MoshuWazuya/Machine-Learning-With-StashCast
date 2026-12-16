@@ -1,36 +1,55 @@
 import { useState, useEffect } from 'react';
-import { supabase } from './supabase';
 import {
-  LineChart, Line,
-  BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+  AlertTriangle,
+  ArrowRight,
+  Shuffle,
+  RefreshCw,
+  CircleAlert,
+} from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts';
+import { supabase } from './supabase';
+import { ML_API } from './api';
 import './Dashboard.css';
 
 const HORIZON_OPTIONS = [
   {
     days: 7,
     label: '7 Days',
-    confidence: 'High Confidence',
-    notice: 'Best for active restocking. Based on past day-of-week and payday trends—sudden promotions are not factored in.'
+    guidance: 'Short-term guide',
+    notice:
+      'Best for active restocking. Based on past day-of-week and payday trends; sudden promotions are not factored in.',
   },
   {
     days: 28,
     label: '28 Days',
-    confidence: 'Moderate Confidence',
-    notice: 'Useful for monthly stock budgeting. Accuracy drops further out, so check live stock weekly before placing large orders.'
+    guidance: 'Monthly planning',
+    notice:
+      'Useful for monthly stock budgeting. Accuracy drops further out, so check live stock weekly before placing large orders.',
   },
   {
     days: 84,
     label: '12 Weeks',
-    confidence: 'Rough Estimate (Weekly)',
-    notice: 'Grouped into weekly totals for long-term planning only—not exact restocking. Assumes past patterns repeat.'
-  }
+    guidance: 'Long-term rough estimate',
+    notice:
+      'Grouped into weekly totals for long-term planning only—not exact restocking. Assumes past patterns repeat.',
+  },
 ];
 
 export default function Dashboard({ onNavigate }) {
   const [products, setProducts] = useState([]);
   const [randomItems, setRandomItems] = useState([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(true);
+  const [productsError, setProductsError] = useState(null);
 
   // Pre-loaded Top-Seller Forecast Spotlight States (3 Selectable Items + 3 Horizons)
   const [spotlightChoices, setSpotlightChoices] = useState([]);
@@ -45,25 +64,35 @@ export default function Dashboard({ onNavigate }) {
 
   useEffect(() => {
     loadDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function loadDashboardData() {
+    setIsLoadingProducts(true);
+    setProductsError(null);
+
     // 1. Load Products + Categories from Supabase
-    const { data: prodData } = await supabase
+    const { data: prodData, error: prodErr } = await supabase
       .from('Product')
       .select('*, Category(category_name, markup_percent)')
       .order('product_id');
 
-    if (prodData) {
+    if (prodErr) {
+      console.error('Dashboard products error:', prodErr);
+      setProductsError(prodErr.message || 'Could not load products from Supabase.');
+      setProducts([]);
+      setRandomItems([]);
+    } else if (prodData) {
       setProducts(prodData);
       pickRandomItems(prodData);
     }
+    setIsLoadingProducts(false);
 
-    // 2. Load store-wide forecast for KPI restock cost & 3 random top sellers
+    // 2. Load store-wide forecast for KPI restock cost & 3 sampled top sellers
     setIsLoadingSpotlight(true);
     setSpotlightError(false);
     try {
-      const allRes = await fetch('http://localhost:8000/forecast-all');
+      const allRes = await fetch(`${ML_API}/forecast-all`);
       if (!allRes.ok) throw new Error('Failed to load store summary');
       const allData = await allRes.json();
       const summary = allData.summary || [];
@@ -103,7 +132,7 @@ export default function Dashboard({ onNavigate }) {
     setSpotlightError(false);
     try {
       const fcRes = await fetch(
-        `http://localhost:8000/forecast/${encodeURIComponent(productName)}?days=${days}`
+        `${ML_API}/forecast/${encodeURIComponent(productName)}?days=${days}`
       );
       if (!fcRes.ok) throw new Error('Failed to load spotlight forecast');
       const fcData = await fcRes.json();
@@ -159,22 +188,50 @@ export default function Dashboard({ onNavigate }) {
   const activeHorizon = HORIZON_OPTIONS.find((h) => h.days === forecastHorizon) || HORIZON_OPTIONS[0];
 
   return (
-    <div id="dashboard-page">
+    <div id="dashboard-page" className="page">
+      <div className="page-header">
+        <div>
+          <h2 className="page-title">Store overview</h2>
+          <p className="page-description">
+            Live inventory levels and short-term demand forecasts.
+          </p>
+        </div>
+      </div>
+
+      {productsError && (
+        <div className="alert alert-destructive" role="alert">
+          <CircleAlert aria-hidden="true" />
+          <div className="alert-body">
+            Could not load store inventory: {productsError}
+          </div>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline"
+            onClick={loadDashboardData}
+          >
+            <RefreshCw aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
 
       {/* Low-Stock Alert Banner */}
-      {lowStockItems.length > 0 && (
-        <div id="dashboard-low-stock-banner">
-          <div id="dashboard-low-stock-text">
-            <strong>Low Stock Alert ({lowStockItems.length} items):</strong>{' '}
+      {!productsError && lowStockItems.length > 0 && (
+        <div id="dashboard-low-stock-banner" className="alert" role="status">
+          <AlertTriangle aria-hidden="true" />
+          <div id="dashboard-low-stock-text" className="alert-body">
+            <strong>Low stock alert ({lowStockItems.length} items):</strong>{' '}
             {lowStockItems.slice(0, 4).map((item) => `${item.product_name} (${item.current_stock})`).join(', ')}
             {lowStockItems.length > 4 && ` +${lowStockItems.length - 4} more`}
           </div>
           <button
             id="dashboard-review-stock-btn"
+            className="btn btn-sm btn-outline"
             type="button"
             onClick={() => onNavigate?.('inventory')}
           >
-            Review Stock →
+            <span>Review stock</span>
+            <ArrowRight aria-hidden="true" />
           </button>
         </div>
       )}
@@ -182,65 +239,70 @@ export default function Dashboard({ onNavigate }) {
       {/* Row 1: Top KPI Cards */}
       <div id="dashboard-kpi-grid">
         <div id="dashboard-kpi-total-products" className="dashboard-kpi-card">
-          <div className="dashboard-kpi-label">Total Products</div>
-          <div id="dashboard-kpi-total-products-value" className="dashboard-kpi-value">{products.length}</div>
-          <div className="dashboard-kpi-sub">Across {categoryChartData.length} categories</div>
+          <div className="dashboard-kpi-label">Total products</div>
+          <div id="dashboard-kpi-total-products-value" className="dashboard-kpi-value tabular">
+            {isLoadingProducts || productsError ? '—' : products.length}
+          </div>
         </div>
 
         <div id="dashboard-kpi-low-stock" className="dashboard-kpi-card">
-          <div className="dashboard-kpi-label">Low Stock Items</div>
-          <div
-            id="dashboard-kpi-low-stock-value"
-            className={`dashboard-kpi-value ${lowStockItems.length > 0 ? 'is-alert' : 'is-ok'}`}
-          >
-            {lowStockItems.length}
+          <div className="dashboard-kpi-label">Low stock items</div>
+          <div id="dashboard-kpi-low-stock-value" className="dashboard-kpi-value tabular">
+            {isLoadingProducts || productsError ? '—' : lowStockItems.length}
           </div>
-          <div className="dashboard-kpi-sub">Below reorder level</div>
         </div>
 
         <div id="dashboard-kpi-inventory-value" className="dashboard-kpi-card">
-          <div className="dashboard-kpi-label">Inventory Cost Value</div>
-          <div id="dashboard-kpi-inventory-value-amount" className="dashboard-kpi-value">
-            RM {totalInventoryValue.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <div className="dashboard-kpi-label">Inventory cost value</div>
+          <div id="dashboard-kpi-inventory-value-amount" className="dashboard-kpi-value tabular">
+            {isLoadingProducts || productsError
+              ? '—'
+              : `RM ${totalInventoryValue.toLocaleString('en-MY', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}`}
           </div>
-          <div className="dashboard-kpi-sub">Current stock × cost price</div>
         </div>
 
         <div id="dashboard-kpi-restock-cost" className="dashboard-kpi-card">
-          <div className="dashboard-kpi-label">Est. 7-Day Restock Cost</div>
-          <div id="dashboard-kpi-restock-cost-amount" className="dashboard-kpi-value">
+          <div className="dashboard-kpi-label">Est. 7-day restock cost</div>
+          <div id="dashboard-kpi-restock-cost-amount" className="dashboard-kpi-value tabular">
             {estRestockCost !== null
-              ? `RM ${estRestockCost.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+              ? `RM ${estRestockCost.toLocaleString('en-MY', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}`
               : '—'}
           </div>
-          <div className="dashboard-kpi-sub">Based on ML shortfall</div>
         </div>
       </div>
 
-      {/* Row 2: Pre-Loaded Forecast Spotlight & Category Bar Chart */}
+      {/* Row 2: Forecast Spotlight & Category Bar Chart */}
       <div id="dashboard-charts-grid">
-        {/* Left: Pre-loaded Top-Seller Forecast Spotlight */}
-        <div id="dashboard-spotlight-card" className="dashboard-chart-card">
-          {/* Header + Open Full Forecast Button */}
-          <div id="dashboard-spotlight-header">
+        {/* Left: Featured Demand Forecast */}
+        <div id="dashboard-spotlight-card" className="card dashboard-chart-card">
+          <div id="dashboard-spotlight-header" className="card-header">
             <div id="dashboard-spotlight-heading">
-              <h3 id="dashboard-spotlight-title" className="dashboard-section-title">Top-Seller Forecast Spotlight</h3>
-              <p id="dashboard-spotlight-subtitle" className="dashboard-section-subtitle">
-                Switch between 3 top-selling items and forecast timeframes
+              <h3 id="dashboard-spotlight-title" className="card-title">
+                Featured demand forecast
+              </h3>
+              <p id="dashboard-spotlight-subtitle" className="card-description">
+                Select from 3 high-demand items and forecast horizons
               </p>
             </div>
             <button
               id="dashboard-open-forecast-btn"
+              className="btn btn-sm btn-outline"
               type="button"
               onClick={() => onNavigate?.('forecast', spotlightProduct)}
             >
-              Open Full Forecast →
+              <span>Open full forecast</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
 
-          {/* 3 Selectable Top-Seller Item Buttons */}
           {spotlightChoices.length > 0 && (
-            <div id="dashboard-spotlight-choices">
+            <div id="dashboard-spotlight-choices" className="segmented" role="group" aria-label="Featured products">
               {spotlightChoices.map((itemName, idx) => {
                 const isSelected = spotlightProduct === itemName;
                 return (
@@ -249,6 +311,7 @@ export default function Dashboard({ onNavigate }) {
                     id={`dashboard-spotlight-choice-${idx + 1}`}
                     className={`dashboard-choice-btn${isSelected ? ' is-selected' : ''}`}
                     type="button"
+                    aria-pressed={isSelected}
                     disabled={isLoadingSpotlight}
                     onClick={() => handleSelectSpotlightItem(itemName)}
                   >
@@ -259,9 +322,8 @@ export default function Dashboard({ onNavigate }) {
             </div>
           )}
 
-          {/* 3 Forecast Horizon Toggle Buttons + Stats */}
           <div id="dashboard-spotlight-controls">
-            <div id="dashboard-horizon-buttons">
+            <div id="dashboard-horizon-buttons" className="segmented" role="group" aria-label="Forecast horizon">
               {HORIZON_OPTIONS.map((opt) => {
                 const isActive = forecastHorizon === opt.days;
                 return (
@@ -270,6 +332,7 @@ export default function Dashboard({ onNavigate }) {
                     id={`dashboard-horizon-${opt.days}d-btn`}
                     className={`dashboard-horizon-btn${isActive ? ' is-active' : ''}`}
                     type="button"
+                    aria-pressed={isActive}
                     disabled={isLoadingSpotlight}
                     onClick={() => handleHorizonChange(opt.days)}
                   >
@@ -282,45 +345,82 @@ export default function Dashboard({ onNavigate }) {
             {!isLoadingSpotlight && !spotlightError && (
               <div id="dashboard-spotlight-stats">
                 {spotlightTotal !== null && (
-                  <span id="dashboard-spotlight-total-badge">
+                  <span id="dashboard-spotlight-total-badge" className="badge badge-outline">
                     Total: {spotlightTotal} units
                   </span>
                 )}
                 {spotlightMAE !== null && (
-                  <span id="dashboard-spotlight-mae-badge">
-                    Avg. Error: ±{spotlightMAE}/day
+                  <span id="dashboard-spotlight-mae-badge" className="badge badge-outline">
+                    Avg. error: ±{spotlightMAE}/day
                   </span>
                 )}
               </div>
             )}
           </div>
 
-          {/* Accuracy / Reliability Notice */}
           <div
             id="dashboard-horizon-notice"
-            className={`dashboard-horizon-notice dashboard-horizon-notice--${activeHorizon.days}`}
+            className={`alert ${
+              activeHorizon.days === 84 ? 'alert-warning' : 'alert-info'
+            } dashboard-horizon-notice--${activeHorizon.days}`}
           >
-            <strong>{activeHorizon.label} — {activeHorizon.confidence}:</strong> {activeHorizon.notice}
+            <div className="alert-body">
+              <strong>
+                {activeHorizon.label} ({activeHorizon.guidance}):
+              </strong>{' '}
+              {activeHorizon.notice}
+            </div>
           </div>
 
-          {/* Forecast Line Chart */}
           {isLoadingSpotlight ? (
-            <p id="dashboard-spotlight-loading">
-              Loading {activeHorizon.label} ML forecast...
-            </p>
-          ) : spotlightError || spotlightForecast.length === 0 ? (
-            <p id="dashboard-spotlight-error">
-              Could not reach the ML backend on port 8000. Start FastAPI to view live forecasts.
-            </p>
+            <div id="dashboard-spotlight-loading" className="state">
+              <span>Loading {activeHorizon.label} forecast…</span>
+            </div>
+          ) : spotlightError ? (
+            <div id="dashboard-spotlight-error" className="alert alert-destructive" role="alert">
+              <CircleAlert aria-hidden="true" />
+              <div className="alert-body">
+                The forecast service isn&apos;t responding. Check that it&apos;s running, then try again.
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline"
+                onClick={() =>
+                  spotlightProduct
+                    ? fetchSpotlightForecast(spotlightProduct, forecastHorizon)
+                    : loadDashboardData()
+                }
+              >
+                <RefreshCw aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+            </div>
+          ) : spotlightForecast.length === 0 ? (
+            <div id="dashboard-spotlight-error" className="state">
+              <span>No forecast data available for this item.</span>
+            </div>
           ) : (
             <div id="dashboard-spotlight-chart">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={spotlightForecast}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={20} />
-                  <YAxis width={40} tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(value) => [`${value} units`, 'Predicted Demand']} />
-                  <Line type="monotone" dataKey="predicted_demand" stroke="#0066cc" strokeWidth={3} />
+                <LineChart data={spotlightForecast} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+                  <XAxis
+                    dataKey="date"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    minTickGap={20}
+                    tick={{ fontSize: 11 }}
+                  />
+                  <YAxis width={38} tickLine={false} axisLine={false} tickMargin={8} tick={{ fontSize: 11 }} />
+                  <Tooltip formatter={(value) => [`${value} units`, 'Predicted demand']} />
+                  <Line
+                    type="monotone"
+                    dataKey="predicted_demand"
+                    stroke="var(--chart-1)"
+                    strokeWidth={2.5}
+                    dot={false}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -328,91 +428,145 @@ export default function Dashboard({ onNavigate }) {
         </div>
 
         {/* Right: Inventory by Category Bar Chart */}
-        <div id="dashboard-category-card" className="dashboard-chart-card">
-          <div id="dashboard-category-heading">
-            <h3 id="dashboard-category-title" className="dashboard-section-title">Inventory Stock by Category</h3>
-            <p id="dashboard-category-subtitle" className="dashboard-section-subtitle">
-              Total live units currently on hand across each product category
-            </p>
+        <div id="dashboard-category-card" className="card dashboard-chart-card">
+          <div id="dashboard-category-heading" className="card-header">
+            <div>
+              <h3 id="dashboard-category-title" className="card-title">
+                Inventory stock by category
+              </h3>
+              <p id="dashboard-category-subtitle" className="card-description">
+                Total live units currently on hand across each category
+              </p>
+            </div>
           </div>
 
-          <div id="dashboard-category-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={categoryChartData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="category" tick={{ fontSize: 11 }} interval={0} angle={-15} textAnchor="end" />
-                <YAxis width={40} tick={{ fontSize: 11 }} />
-                <Tooltip
-                  labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullName || _label}
-                  formatter={(value) => [`${value} units`, 'Total Stock']}
-                />
-                <Bar dataKey="totalStock" fill="#4f46e5" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {isLoadingProducts ? (
+            <div className="state">Loading category stock…</div>
+          ) : productsError || categoryChartData.length === 0 ? (
+            <div className="state">
+              {productsError ? 'Inventory data unavailable.' : 'No inventory categories found.'}
+            </div>
+          ) : (
+            <div id="dashboard-category-chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={categoryChartData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
+                  <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
+                  <XAxis
+                    dataKey="category"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    interval={0}
+                    angle={-15}
+                    textAnchor="end"
+                    tick={{ fontSize: 11 }}
+                  />
+                  <YAxis width={40} tickLine={false} axisLine={false} tickMargin={8} tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullName || _label}
+                    formatter={(value) => [`${value} units`, 'Total stock']}
+                  />
+                  <Bar dataKey="totalStock" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Row 3: Random Inventory Snapshot */}
-      <div id="dashboard-snapshot-card">
-        <div id="dashboard-snapshot-header">
+      {/* Row 3: Catalog Sample */}
+      <div id="dashboard-snapshot-card" className="card">
+        <div id="dashboard-snapshot-header" className="card-header">
           <div id="dashboard-snapshot-heading">
-            <h3 id="dashboard-snapshot-title" className="dashboard-section-title">Inventory Snapshot</h3>
-            <p id="dashboard-snapshot-subtitle" className="dashboard-section-subtitle">
-              Showing 6 random items from your catalog
+            <h3 id="dashboard-snapshot-title" className="card-title">Catalog sample</h3>
+            <p id="dashboard-snapshot-subtitle" className="card-description">
+              6 sampled items from your inventory
             </p>
           </div>
           <div id="dashboard-snapshot-actions">
             <button
               id="dashboard-shuffle-btn"
+              className="btn btn-sm btn-outline"
               type="button"
+              disabled={products.length === 0}
               onClick={() => pickRandomItems(products)}
             >
-              Shuffle Items
+              <Shuffle aria-hidden="true" />
+              <span>Shuffle items</span>
             </button>
             <button
               id="dashboard-view-inventory-btn"
+              className="btn btn-sm"
               type="button"
               onClick={() => onNavigate?.('inventory')}
             >
-              View Full Inventory ({products.length}) →
+              <span>View full inventory ({products.length})</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <table id="dashboard-snapshot-table">
-          <thead>
-            <tr id="dashboard-snapshot-thead-row">
-              <th className="dashboard-snapshot-th">Product</th>
-              <th className="dashboard-snapshot-th">Category</th>
-              <th className="dashboard-snapshot-th">Selling Price</th>
-              <th className="dashboard-snapshot-th">Stock</th>
-              <th className="dashboard-snapshot-th">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {randomItems.map((p) => {
-              const isLow = p.current_stock < p.reorder_level;
-              return (
-                <tr key={p.product_id} className="dashboard-snapshot-row">
-                  <td className="dashboard-snapshot-cell dashboard-snapshot-name">{p.product_name}</td>
-                  <td className="dashboard-snapshot-cell dashboard-snapshot-category">
-                    {p.Category?.category_name || '—'}
-                  </td>
-                  <td className="dashboard-snapshot-cell dashboard-snapshot-price">RM {Number(p.product_price).toFixed(2)}</td>
-                  <td className={`dashboard-snapshot-cell dashboard-snapshot-stock ${isLow ? 'is-low' : 'is-ok'}`}>
-                    {p.current_stock}
-                  </td>
-                  <td className="dashboard-snapshot-cell">
-                    <span className={`dashboard-status-badge ${isLow ? 'is-low' : 'is-ok'}`}>
-                      {isLow ? 'LOW STOCK' : 'OK'}
-                    </span>
+        <div className="table-wrap card-flush">
+          <table id="dashboard-snapshot-table" className="table">
+            <thead>
+              <tr id="dashboard-snapshot-thead-row">
+                <th className="dashboard-snapshot-th">Product</th>
+                <th className="dashboard-snapshot-th">Category</th>
+                <th className="dashboard-snapshot-th num">Selling price</th>
+                <th className="dashboard-snapshot-th num">Stock</th>
+                <th className="dashboard-snapshot-th">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {randomItems.length === 0 ? (
+                <tr>
+                  <td colSpan={5}>
+                    <div className="state">
+                      {isLoadingProducts
+                        ? 'Loading catalog sample…'
+                        : productsError
+                        ? 'Could not load catalog items.'
+                        : 'No products in catalog.'}
+                    </div>
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ) : (
+                randomItems.map((p) => {
+                  const isLow = p.current_stock < p.reorder_level;
+                  return (
+                    <tr key={p.product_id} className="dashboard-snapshot-row">
+                      <td className="dashboard-snapshot-cell dashboard-snapshot-name">
+                        {p.product_name}
+                      </td>
+                      <td className="dashboard-snapshot-cell dashboard-snapshot-category">
+                        {p.Category?.category_name ? (
+                          <span className="badge badge-outline">{p.Category.category_name}</span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
+                      <td className="dashboard-snapshot-cell dashboard-snapshot-price num">
+                        RM {Number(p.product_price).toFixed(2)}
+                      </td>
+                      <td
+                        className={`dashboard-snapshot-cell dashboard-snapshot-stock num ${
+                          isLow ? 'is-low' : 'is-ok'
+                        }`}
+                      >
+                        {p.current_stock}
+                      </td>
+                      <td className="dashboard-snapshot-cell">
+                        <span className={`badge ${isLow ? 'badge-destructive' : 'badge-success'}`}>
+                          {isLow ? 'Low stock' : 'In stock'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

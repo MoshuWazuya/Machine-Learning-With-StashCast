@@ -1,4 +1,16 @@
 import { useState, useEffect, useRef, Fragment } from 'react';
+import {
+  Download,
+  Upload,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  CircleAlert,
+  RefreshCw,
+} from 'lucide-react';
 import { supabase } from './supabase';
 import './SalesImport.css';
 
@@ -78,11 +90,14 @@ export default function SalesImport() {
   const [filterFromDate, setFilterFromDate] = useState('');
   const [filterToDate, setFilterToDate] = useState('');
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState(null);
   const [expandedSaleId, setExpandedSaleId] = useState(null);
   const [saleItemsCache, setSaleItemsCache] = useState({});
   const [loadingItemsId, setLoadingItemsId] = useState(null);
+  const [itemsErrorMap, setItemsErrorMap] = useState({});
 
   const [isLoading, setIsLoading] = useState(true);
+  const [initialError, setInitialError] = useState(null);
   const [isImporting, setIsImporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
@@ -98,11 +113,21 @@ export default function SalesImport() {
 
   async function loadInitialData() {
     setIsLoading(true);
+    setInitialError(null);
     const [prodRes, staffRes, userRes] = await Promise.all([
-      supabase.from('Product').select('product_id, product_name, product_price, current_stock').order('product_name'),
+      supabase
+        .from('Product')
+        .select('product_id, product_name, product_price, current_stock')
+        .order('product_name'),
       supabase.from('Salesman').select('salesman_id, full_name, email, role'),
-      supabase.auth.getUser()
+      supabase.auth.getUser(),
     ]);
+
+    if (prodRes.error || staffRes.error) {
+      setInitialError(
+        prodRes.error?.message || staffRes.error?.message || 'Could not load catalog from Supabase.'
+      );
+    }
 
     if (prodRes.data) setProducts(prodRes.data);
 
@@ -124,6 +149,7 @@ export default function SalesImport() {
   // --- FETCH PAGINATED & FILTERED SALES HISTORY ---
   async function fetchSalesHistory(page, fromDate, toDate) {
     setIsLoadingHistory(true);
+    setHistoryError(null);
     const fromIdx = (page - 1) * PAGE_SIZE;
     const toIdx = fromIdx + PAGE_SIZE - 1;
 
@@ -138,7 +164,11 @@ export default function SalesImport() {
     if (toDate) query = query.lte('sale_date', toDate);
 
     const { data, count, error } = await query;
-    if (!error) {
+    if (error) {
+      console.error('Sales history fetch error:', error);
+      setHistoryError(error.message || 'Could not load sales history.');
+      setSalesHistory([]);
+    } else {
       setSalesHistory(data || []);
       setTotalSalesCount(count || 0);
     }
@@ -158,13 +188,20 @@ export default function SalesImport() {
     if (saleItemsCache[salesId]) return;
 
     setLoadingItemsId(salesId);
+    setItemsErrorMap((prev) => ({ ...prev, [salesId]: null }));
     const { data, error } = await supabase
       .from('Sales_List')
       .select('sales_list_id, quantity_sold, subtotal, Product(product_name, product_price)')
       .eq('sales_id', salesId)
       .order('sales_list_id');
 
-    if (!error) {
+    if (error) {
+      console.error('Sale line items error:', error);
+      setItemsErrorMap((prev) => ({
+        ...prev,
+        [salesId]: error.message || 'Could not load line items.',
+      }));
+    } else {
       setSaleItemsCache((prev) => ({ ...prev, [salesId]: data || [] }));
     }
     setLoadingItemsId(null);
@@ -210,10 +247,7 @@ export default function SalesImport() {
     const CHUNK_SIZE = 100;
     for (let i = 0; i < uniqueDates.length; i += CHUNK_SIZE) {
       const chunk = uniqueDates.slice(i, i + CHUNK_SIZE);
-      const { data } = await supabase
-        .from('Sales')
-        .select('sale_date')
-        .in('sale_date', chunk);
+      const { data } = await supabase.from('Sales').select('sale_date').in('sale_date', chunk);
 
       (data || []).forEach((row) => {
         if (row.sale_date) foundDates.add(row.sale_date);
@@ -242,20 +276,27 @@ export default function SalesImport() {
 
       if (lines.length < 2) {
         setParsedRows([]);
-        setStatusMessage({ type: 'error', text: 'CSV file must have a header row and at least one sales row.' });
+        setStatusMessage({
+          type: 'error',
+          text: 'CSV file must have a header row and at least one sales row.',
+        });
         return;
       }
 
       const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase().replace(/\s+/g, '_'));
-      const dateIdx = headers.findIndex((h) => ['sale_date', 'date', 'transaction_date'].includes(h));
-      const prodIdx = headers.findIndex((h) => ['product_name', 'product', 'item', 'item_name'].includes(h));
+      const dateIdx = headers.findIndex((h) =>
+        ['sale_date', 'date', 'transaction_date'].includes(h)
+      );
+      const prodIdx = headers.findIndex((h) =>
+        ['product_name', 'product', 'item', 'item_name'].includes(h)
+      );
       const qtyIdx = headers.findIndex((h) => ['quantity_sold', 'quantity', 'qty'].includes(h));
 
       if (dateIdx === -1 || prodIdx === -1 || qtyIdx === -1) {
         setParsedRows([]);
         setStatusMessage({
           type: 'error',
-          text: 'Missing required columns. Your CSV header must include: sale_date, product_name, quantity_sold.'
+          text: 'Missing required columns. Your CSV header must include: sale_date, product_name, quantity_sold.',
         });
         return;
       }
@@ -296,14 +337,16 @@ export default function SalesImport() {
           unit_price: unitPrice,
           subtotal,
           isValid: errors.length === 0,
-          errorText: errors.join('; ')
+          errorText: errors.join('; '),
         };
       });
 
       setParsedRows(validated);
 
       // Check Supabase for any sale dates that already exist
-      const uniqueValidDates = [...new Set(validated.filter((r) => r.sale_date).map((r) => r.sale_date))];
+      const uniqueValidDates = [
+        ...new Set(validated.filter((r) => r.sale_date).map((r) => r.sale_date)),
+      ];
       setIsCheckingDuplicates(true);
       const duplicatesFound = await checkExistingDatesInDB(uniqueValidDates);
       setExistingDates(duplicatesFound);
@@ -357,7 +400,7 @@ export default function SalesImport() {
         return {
           sale_date: d,
           salesman_id: managerId,
-          total_amount: parseFloat(dayTotal.toFixed(2))
+          total_amount: parseFloat(dayTotal.toFixed(2)),
         };
       });
 
@@ -377,7 +420,7 @@ export default function SalesImport() {
         const startSalesId = (maxRow?.[0]?.sales_id || 0) + 1;
         const explicitSalesPayloads = salesPayloads.map((p, idx) => ({
           sales_id: startSalesId + idx,
-          ...p
+          ...p,
         }));
 
         const retry = await supabase
@@ -401,7 +444,7 @@ export default function SalesImport() {
         sales_id: dateToSalesId[row.sale_date],
         product_id: row.product_id,
         quantity_sold: row.quantity_sold,
-        subtotal: row.subtotal
+        subtotal: row.subtotal,
       }));
 
       // Insert Sales_List in chunks of 500 (with sequence fallback)
@@ -430,7 +473,7 @@ export default function SalesImport() {
         if (needsExplicitListIds) {
           const explicitChunk = chunk.map((item) => ({
             sales_list_id: nextListId++,
-            ...item
+            ...item,
           }));
           const { error: retryListErr } = await supabase.from('Sales_List').insert(explicitChunk);
           if (retryListErr) throw retryListErr;
@@ -441,7 +484,8 @@ export default function SalesImport() {
       if (deductStock) {
         const qtyByProductId = {};
         rowsToImport.forEach((row) => {
-          qtyByProductId[row.product_id] = (qtyByProductId[row.product_id] || 0) + row.quantity_sold;
+          qtyByProductId[row.product_id] =
+            (qtyByProductId[row.product_id] || 0) + row.quantity_sold;
         });
 
         await Promise.all(
@@ -472,13 +516,13 @@ export default function SalesImport() {
         type: 'success',
         text: `Imported ${importedCount} sales line items across ${saleDates.length} day(s) (RM ${importedRevenue.toFixed(2)})${
           skippedCount > 0 ? `. Skipped ${skippedCount} duplicate-date row(s)` : ''
-        }${deductStock ? ' and updated live stock' : ''}.`
+        }${deductStock ? ' and updated live stock' : ''}.`,
       });
     } catch (err) {
       console.error('Sales import error:', err);
       setStatusMessage({
         type: 'error',
-        text: `Import failed: ${err.message || 'Check Supabase table permissions for Sales and Sales_List.'}`
+        text: `Import failed: ${err.message || 'Check Supabase permissions for Sales and Sales_List.'}`,
       });
     }
 
@@ -489,60 +533,100 @@ export default function SalesImport() {
 
   if (isLoading) {
     return (
-      <div id="sales-import-loading">
-        Loading sales records workspace...
+      <div id="sales-import-loading" className="page">
+        <div className="state">Loading sales records workspace…</div>
       </div>
     );
   }
 
   return (
-    <div id="sales-import-page">
-
-      {/* Header + Template Download */}
-      <div id="sales-import-header-card">
+    <div id="sales-import-page" className="page">
+      <div id="sales-import-header-card" className="page-header">
         <div id="sales-import-header-info">
-          <h2 id="sales-import-title">Sales Records & CSV Import</h2>
-          <p id="sales-import-subtitle">
-            Upload missing or external POS sales records (<code>sale_date, product_name, quantity_sold</code>) and inspect full daily sales line items.
+          <h2 id="sales-import-title" className="page-title">
+            Sales import &amp; history
+          </h2>
+          <p id="sales-import-subtitle" className="page-description">
+            Upload POS sales records (<code>sale_date, product_name, quantity_sold</code>) and inspect daily line items.
           </p>
         </div>
 
-        <button
-          id="sales-import-template-btn"
-          type="button"
-          onClick={handleDownloadTemplate}
-        >
-          Download Sample CSV
-        </button>
+        <div className="page-actions">
+          <button
+            id="sales-import-template-btn"
+            className="btn btn-outline btn-sm"
+            type="button"
+            onClick={handleDownloadTemplate}
+          >
+            <Download aria-hidden="true" />
+            <span>Download sample CSV</span>
+          </button>
+        </div>
       </div>
 
-      {/* Feedback Banner */}
+      {initialError && (
+        <div className="alert alert-destructive" role="alert">
+          <CircleAlert aria-hidden="true" />
+          <div className="alert-body">Could not load catalog metadata: {initialError}</div>
+          <button type="button" className="btn btn-sm btn-outline" onClick={loadInitialData}>
+            <RefreshCw aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       {statusMessage && (
         <div
           id="sales-import-status-banner"
-          className={`sales-import-status-banner is-${statusMessage.type}`}
+          className={`alert ${
+            statusMessage.type === 'success' ? 'alert-success' : 'alert-destructive'
+          } is-${statusMessage.type}`}
+          role={statusMessage.type === 'error' ? 'alert' : 'status'}
         >
-          <span id="sales-import-status-text">{statusMessage.text}</span>
+          {statusMessage.type === 'success' ? (
+            <CheckCircle2 aria-hidden="true" />
+          ) : (
+            <CircleAlert aria-hidden="true" />
+          )}
+          <span id="sales-import-status-text" className="alert-body">
+            {statusMessage.text}
+          </span>
           <button
             id="sales-import-status-close-btn"
+            className="btn btn-ghost btn-icon btn-xs"
             type="button"
+            aria-label="Dismiss message"
             onClick={() => setStatusMessage(null)}
           >
-            ✕
+            <X aria-hidden="true" />
           </button>
         </div>
       )}
 
       {/* Section 1: CSV Upload & Duplicate Protection */}
-      <div id="sales-import-upload-card">
+      <div id="sales-import-upload-card" className="card">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">Upload sales CSV</h3>
+            <p className="card-description">
+              Validate columns and check for existing dates before writing to Supabase
+            </p>
+          </div>
+        </div>
+
         <div id="sales-import-dropzone">
+          <Upload className="sales-import-dropzone-icon" aria-hidden="true" />
           <div id="sales-import-dropzone-title">
-            {fileName ? `Selected file: ${fileName}` : 'Choose a Sales CSV file to upload'}
+            {fileName ? `Selected file: ${fileName}` : 'Choose a sales CSV file to upload'}
           </div>
-          <div id="sales-import-dropzone-hint">
-            Required columns: <strong>sale_date</strong> (YYYY-MM-DD or DD/MM/YYYY), <strong>product_name</strong>, <strong>quantity_sold</strong>
-          </div>
+          <p id="sales-import-dropzone-hint">
+            <strong>Important:</strong> Required columns are <code>sale_date</code> (YYYY-MM-DD or DD/MM/YYYY),{' '}
+            <code>product_name</code>, and <code>quantity_sold</code>.
+          </p>
           <div id="sales-import-file-controls">
+            <label htmlFor="sales-import-file-input" className="sr-only">
+              Choose sales CSV file
+            </label>
             <input
               id="sales-import-file-input"
               ref={fileInputRef}
@@ -553,6 +637,7 @@ export default function SalesImport() {
             {fileName && (
               <button
                 id="sales-import-clear-file-btn"
+                className="btn btn-outline btn-sm"
                 type="button"
                 onClick={handleClearFile}
                 disabled={isImporting}
@@ -574,10 +659,9 @@ export default function SalesImport() {
               onChange={(e) => setSkipDuplicateDates(e.target.checked)}
             />
             <span>
-              <strong>Skip dates already in database (Recommended)</strong>
-              <br />
+              <strong>Skip dates already in database (recommended)</strong>
               <span className="sales-import-option-desc">
-                Prevents double-counting when uploading files that overlap with existing sales dates. Only missing dates will be added.
+                Prevents double-counting when files overlap with existing sales dates.
               </span>
             </span>
           </label>
@@ -591,10 +675,9 @@ export default function SalesImport() {
               onChange={(e) => setDeductStock(e.target.checked)}
             />
             <span>
-              <strong>Also deduct imported quantities from live stock</strong>
-              <br />
+              <strong>Deduct imported quantities from live stock</strong>
               <span className="sales-import-option-desc">
-                Leave unchecked when backfilling past missing weeks. Check only for brand-new sales not yet subtracted from shelf stock.
+                Leave unchecked when backfilling past weeks. Check only for new sales not yet subtracted.
               </span>
             </span>
           </label>
@@ -602,149 +685,164 @@ export default function SalesImport() {
 
         {/* Preview & Validation Results */}
         {isCheckingDuplicates ? (
-          <p id="sales-import-checking-text">
-            Checking uploaded dates against existing Supabase sales records...
-          </p>
-        ) : parsedRows.length > 0 && (
-          <div id="sales-import-preview-section">
-            <div id="sales-import-summary-grid">
-              <div id="sales-import-stat-ready" className="sales-import-stat-card">
-                <div className="sales-import-stat-label">Ready to Import</div>
-                <div className="sales-import-stat-value">{rowsToImport.length}</div>
-                <div className="sales-import-stat-sub">Across {uniqueImportDatesCount} date(s)</div>
-              </div>
-
-              <div
-                id="sales-import-stat-duplicates"
-                className={`sales-import-stat-card${skippedDuplicateRows.length > 0 ? ' has-warning' : ''}`}
-              >
-                <div className="sales-import-stat-label">
-                  Duplicate Dates Skipped
-                </div>
-                <div className="sales-import-stat-value">
-                  {skippedDuplicateRows.length}
-                </div>
-                <div className="sales-import-stat-sub">
-                  {existingDates.size} existing date(s) detected
-                </div>
-              </div>
-
-              <div
-                id="sales-import-stat-invalid"
-                className={`sales-import-stat-card${invalidRows.length > 0 ? ' has-error' : ''}`}
-              >
-                <div className="sales-import-stat-label">
-                  Invalid Rows
-                </div>
-                <div className="sales-import-stat-value">
-                  {invalidRows.length}
-                </div>
-              </div>
-
-              <div id="sales-import-stat-revenue" className="sales-import-stat-card">
-                <div className="sales-import-stat-label">Est. Revenue</div>
-                <div className="sales-import-stat-value">
-                  RM {previewRevenue.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-              </div>
-            </div>
-
-            {/* Preview Table */}
-            <div id="sales-import-preview-table-wrapper">
-              <table id="sales-import-preview-table">
-                <thead>
-                  <tr id="sales-import-preview-thead-row">
-                    <th className="sales-import-preview-th">Row</th>
-                    <th className="sales-import-preview-th">Sale Date</th>
-                    <th className="sales-import-preview-th">Product</th>
-                    <th className="sales-import-preview-th">Qty</th>
-                    <th className="sales-import-preview-th">Est. Subtotal</th>
-                    <th className="sales-import-preview-th">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rowsWithStatus.slice(0, 50).map((row) => {
-                    const rowStateClass = !row.isValid
-                      ? ' is-invalid'
-                      : row.willSkipAsDuplicate
-                      ? ' is-skipped'
-                      : '';
-                    return (
-                      <tr
-                        key={row.rowNumber}
-                        className={`sales-import-preview-row${rowStateClass}`}
-                      >
-                        <td className="sales-import-preview-td sales-import-preview-rownum">#{row.rowNumber}</td>
-                        <td className="sales-import-preview-td">{row.sale_date || row.rawDate}</td>
-                        <td className="sales-import-preview-td sales-import-preview-product">{row.product_name || '—'}</td>
-                        <td className="sales-import-preview-td">{row.quantity_sold}</td>
-                        <td className="sales-import-preview-td">
-                          {row.isValid ? `RM ${row.subtotal.toFixed(2)}` : '—'}
-                        </td>
-                        <td className="sales-import-preview-td">
-                          {!row.isValid ? (
-                            <span className="sales-import-row-status status-invalid">{row.errorText}</span>
-                          ) : row.willSkipAsDuplicate ? (
-                            <span className="sales-import-row-status status-skipped">Date already exists (Skipped)</span>
-                          ) : row.isDuplicateDate ? (
-                            <span className="sales-import-row-status status-duplicate-add">Date exists (Will add)</span>
-                          ) : (
-                            <span className="sales-import-row-status status-ready">Ready</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {rowsWithStatus.length > 50 && (
-              <div id="sales-import-preview-note">
-                Showing first 50 rows of {rowsWithStatus.length}. All {rowsToImport.length} eligible row(s) will be imported.
-              </div>
-            )}
-
-            <div id="sales-import-preview-actions">
-              <button
-                id="sales-import-cancel-btn"
-                type="button"
-                disabled={isImporting}
-                onClick={handleClearFile}
-              >
-                Cancel
-              </button>
-              <button
-                id="sales-import-confirm-btn"
-                className={rowsToImport.length > 0 ? 'is-ready' : ''}
-                type="button"
-                disabled={isImporting || rowsToImport.length === 0}
-                onClick={handleConfirmImport}
-              >
-                {isImporting ? 'Importing to Supabase...' : `Import ${rowsToImport.length} Row(s)`}
-              </button>
-            </div>
+          <div id="sales-import-checking-text" className="state">
+            Checking uploaded dates against existing sales records…
           </div>
+        ) : (
+          parsedRows.length > 0 && (
+            <div id="sales-import-preview-section">
+              <div id="sales-import-summary-grid">
+                <div id="sales-import-stat-ready" className="sales-import-stat-card">
+                  <div className="sales-import-stat-label">Ready to import</div>
+                  <div className="sales-import-stat-value tabular">{rowsToImport.length}</div>
+                  <div className="sales-import-stat-sub">
+                    Across {uniqueImportDatesCount} date(s)
+                  </div>
+                </div>
+
+                <div
+                  id="sales-import-stat-duplicates"
+                  className={`sales-import-stat-card${
+                    skippedDuplicateRows.length > 0 ? ' has-warning' : ''
+                  }`}
+                >
+                  <div className="sales-import-stat-label">Duplicate dates skipped</div>
+                  <div className="sales-import-stat-value tabular">
+                    {skippedDuplicateRows.length}
+                  </div>
+                  <div className="sales-import-stat-sub">
+                    {existingDates.size} existing date(s) detected
+                  </div>
+                </div>
+
+                <div
+                  id="sales-import-stat-invalid"
+                  className={`sales-import-stat-card${invalidRows.length > 0 ? ' has-error' : ''}`}
+                >
+                  <div className="sales-import-stat-label">Invalid rows</div>
+                  <div className="sales-import-stat-value tabular">{invalidRows.length}</div>
+                </div>
+
+                <div id="sales-import-stat-revenue" className="sales-import-stat-card">
+                  <div className="sales-import-stat-label">Est. revenue</div>
+                  <div className="sales-import-stat-value tabular">
+                    RM{' '}
+                    {previewRevenue.toLocaleString('en-MY', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div id="sales-import-preview-table-wrapper" className="table-wrap table-bordered">
+                <table id="sales-import-preview-table" className="table">
+                  <thead>
+                    <tr id="sales-import-preview-thead-row">
+                      <th className="sales-import-preview-th">Row</th>
+                      <th className="sales-import-preview-th">Sale date</th>
+                      <th className="sales-import-preview-th">Product</th>
+                      <th className="sales-import-preview-th num">Qty</th>
+                      <th className="sales-import-preview-th num">Est. subtotal</th>
+                      <th className="sales-import-preview-th">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rowsWithStatus.slice(0, 50).map((row) => {
+                      const rowStateClass = !row.isValid
+                        ? ' is-invalid'
+                        : row.willSkipAsDuplicate
+                        ? ' is-skipped'
+                        : '';
+                      return (
+                        <tr
+                          key={row.rowNumber}
+                          className={`sales-import-preview-row${rowStateClass}`}
+                        >
+                          <td className="sales-import-preview-td sales-import-preview-rownum tabular">
+                            #{row.rowNumber}
+                          </td>
+                          <td className="sales-import-preview-td tabular">
+                            {row.sale_date || row.rawDate}
+                          </td>
+                          <td className="sales-import-preview-td sales-import-preview-product">
+                            {row.product_name || '—'}
+                          </td>
+                          <td className="sales-import-preview-td num">{row.quantity_sold}</td>
+                          <td className="sales-import-preview-td num">
+                            {row.isValid ? `RM ${row.subtotal.toFixed(2)}` : '—'}
+                          </td>
+                          <td className="sales-import-preview-td">
+                            {!row.isValid ? (
+                              <span className="badge badge-destructive">{row.errorText}</span>
+                            ) : row.willSkipAsDuplicate ? (
+                              <span className="badge badge-warning">Duplicate date (skipped)</span>
+                            ) : row.isDuplicateDate ? (
+                              <span className="badge badge-secondary">Date exists (will add)</span>
+                            ) : (
+                              <span className="badge badge-success">Ready</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {rowsWithStatus.length > 50 && (
+                <div id="sales-import-preview-note" className="muted">
+                  Showing first 50 rows of {rowsWithStatus.length}. All {rowsToImport.length}{' '}
+                  eligible row(s) will be imported.
+                </div>
+              )}
+
+              <div id="sales-import-preview-actions">
+                <button
+                  id="sales-import-cancel-btn"
+                  className="btn btn-outline"
+                  type="button"
+                  disabled={isImporting}
+                  onClick={handleClearFile}
+                >
+                  Cancel
+                </button>
+                <button
+                  id="sales-import-confirm-btn"
+                  className={`btn${rowsToImport.length > 0 ? ' is-ready' : ''}`}
+                  type="button"
+                  disabled={isImporting || rowsToImport.length === 0}
+                  onClick={handleConfirmImport}
+                >
+                  {isImporting ? 'Importing…' : `Import ${rowsToImport.length} row(s)`}
+                </button>
+              </div>
+            </div>
+          )
         )}
       </div>
 
       {/* Section 2: Full Sales History with Date Filter, Pagination & Expandable Line Items */}
-      <div id="sales-import-history-card">
-        <div id="sales-import-history-header">
+      <div id="sales-import-history-card" className="card">
+        <div id="sales-import-history-header" className="card-header">
           <div id="sales-import-history-heading">
-            <h3 id="sales-import-history-title">Full Sales History ({totalSalesCount} records)</h3>
-            <p id="sales-import-history-subtitle">
-              Click <strong>View Items</strong> on any date to inspect the complete product breakdown from <code>Sales_List</code>.
+            <h3 id="sales-import-history-title" className="card-title">
+              Sales history ({totalSalesCount} records)
+            </h3>
+            <p id="sales-import-history-subtitle" className="card-description">
+              Select <strong>View items</strong> on any record to inspect line items from{' '}
+              <code>Sales_List</code>.
             </p>
           </div>
 
-          {/* Date Range Filters */}
           <div id="sales-import-date-filters">
-            <label htmlFor="sales-import-from-date" className="sales-import-date-label">
-              From:{' '}
+            <div className="sales-import-date-field">
+              <label htmlFor="sales-import-from-date" className="label sales-import-date-label">
+                From
+              </label>
               <input
                 id="sales-import-from-date"
-                className="sales-import-date-input"
+                className="input sales-import-date-input"
                 type="date"
                 value={filterFromDate}
                 onChange={(e) => {
@@ -752,12 +850,14 @@ export default function SalesImport() {
                   setCurrentPage(1);
                 }}
               />
-            </label>
-            <label htmlFor="sales-import-to-date" className="sales-import-date-label">
-              To:{' '}
+            </div>
+            <div className="sales-import-date-field">
+              <label htmlFor="sales-import-to-date" className="label sales-import-date-label">
+                To
+              </label>
               <input
                 id="sales-import-to-date"
-                className="sales-import-date-input"
+                className="input sales-import-date-input"
                 type="date"
                 value={filterToDate}
                 onChange={(e) => {
@@ -765,10 +865,11 @@ export default function SalesImport() {
                   setCurrentPage(1);
                 }}
               />
-            </label>
+            </div>
             {(filterFromDate || filterToDate) && (
               <button
                 id="sales-import-reset-dates-btn"
+                className="btn btn-sm btn-ghost"
                 type="button"
                 onClick={() => {
                   setFilterFromDate('');
@@ -782,21 +883,36 @@ export default function SalesImport() {
           </div>
         </div>
 
-        {isLoadingHistory ? (
-          <p id="sales-import-history-loading" className="sales-import-history-message">Loading sales history...</p>
+        {historyError ? (
+          <div className="alert alert-destructive" role="alert">
+            <CircleAlert aria-hidden="true" />
+            <div className="alert-body">Could not load sales history: {historyError}</div>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline"
+              onClick={() => fetchSalesHistory(currentPage, filterFromDate, filterToDate)}
+            >
+              <RefreshCw aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          </div>
+        ) : isLoadingHistory ? (
+          <div id="sales-import-history-loading" className="state">
+            Loading sales history…
+          </div>
         ) : salesHistory.length === 0 ? (
-          <p id="sales-import-history-empty" className="sales-import-history-message">
+          <div id="sales-import-history-empty" className="state">
             No sales records found for the selected date range.
-          </p>
+          </div>
         ) : (
-          <div id="sales-import-history-table-wrapper">
-            <table id="sales-import-history-table">
+          <div id="sales-import-history-table-wrapper" className="table-wrap card-flush">
+            <table id="sales-import-history-table" className="table">
               <thead>
                 <tr id="sales-import-history-thead-row">
                   <th className="sales-import-history-th">Sales ID</th>
-                  <th className="sales-import-history-th">Sale Date</th>
-                  <th className="sales-import-history-th">Recorded By</th>
-                  <th className="sales-import-history-th">Total Amount</th>
+                  <th className="sales-import-history-th">Sale date</th>
+                  <th className="sales-import-history-th">Recorded by</th>
+                  <th className="sales-import-history-th num">Total amount</th>
                   <th className="sales-import-history-th">Details</th>
                 </tr>
               </thead>
@@ -805,67 +921,99 @@ export default function SalesImport() {
                   const isExpanded = expandedSaleId === s.sales_id;
                   const lineItems = saleItemsCache[s.sales_id] || [];
                   const isLoadingItems = loadingItemsId === s.sales_id;
+                  const itemsErr = itemsErrorMap[s.sales_id];
 
                   return (
                     <Fragment key={s.sales_id}>
-                      <tr className={`sales-import-history-row${isExpanded ? ' is-expanded' : ''}`}>
-                        <td className="sales-import-history-td sales-import-history-id">#{s.sales_id}</td>
-                        <td className="sales-import-history-td sales-import-history-date">{s.sale_date}</td>
+                      <tr
+                        className={`sales-import-history-row${isExpanded ? ' is-expanded' : ''}`}
+                      >
+                        <td className="sales-import-history-td sales-import-history-id tabular">
+                          #{s.sales_id}
+                        </td>
+                        <td className="sales-import-history-td sales-import-history-date tabular">
+                          {s.sale_date}
+                        </td>
                         <td className="sales-import-history-td sales-import-history-staff">
                           {staffMap[s.salesman_id] || `Staff #${s.salesman_id}`}
                         </td>
-                        <td className="sales-import-history-td sales-import-history-total">
+                        <td className="sales-import-history-td sales-import-history-total num">
                           RM {Number(s.total_amount || 0).toFixed(2)}
                         </td>
                         <td className="sales-import-history-td">
                           <button
                             type="button"
-                            className={`sales-import-toggle-items-btn${isExpanded ? ' is-expanded' : ''}`}
+                            className="btn btn-xs btn-outline sales-import-toggle-items-btn"
+                            aria-expanded={isExpanded}
                             onClick={() => handleToggleSaleItems(s.sales_id)}
                           >
-                            {isExpanded ? 'Hide Items' : 'View Items'}
+                            {isExpanded ? (
+                              <>
+                                <ChevronUp aria-hidden="true" />
+                                <span>Hide items</span>
+                              </>
+                            ) : (
+                              <>
+                                <ChevronDown aria-hidden="true" />
+                                <span>View items</span>
+                              </>
+                            )}
                           </button>
                         </td>
                       </tr>
 
-                      {/* Expandable Full Sales_List Breakdown */}
                       {isExpanded && (
                         <tr className="sales-import-expanded-row">
                           <td colSpan={5} className="sales-import-expanded-cell">
                             {isLoadingItems ? (
-                              <div className="sales-import-items-message">Loading line items...</div>
+                              <div className="sales-import-items-message">Loading line items…</div>
+                            ) : itemsErr ? (
+                              <div className="alert alert-destructive" role="alert">
+                                <CircleAlert aria-hidden="true" />
+                                <div className="alert-body">{itemsErr}</div>
+                              </div>
                             ) : lineItems.length === 0 ? (
-                              <div className="sales-import-items-message">No line items recorded for this sale.</div>
+                              <div className="sales-import-items-message">
+                                No line items recorded for this sale.
+                              </div>
                             ) : (
                               <div>
                                 <div className="sales-import-items-title">
-                                  LINE ITEMS FOR SALE #{s.sales_id} ({s.sale_date}) — {lineItems.length} PRODUCT(S)
+                                  Line items for sale #{s.sales_id} ({s.sale_date}) —{' '}
+                                  {lineItems.length} product(s)
                                 </div>
-                                <div className="sales-import-items-scroll">
-                                  <table className="sales-import-items-table">
+                                <div className="table-wrap table-bordered sales-import-items-scroll">
+                                  <table className="table sales-import-items-table">
                                     <thead>
                                       <tr className="sales-import-items-thead-row">
                                         <th className="sales-import-items-th">Product</th>
-                                        <th className="sales-import-items-th">Qty Sold</th>
-                                        <th className="sales-import-items-th">Unit Price</th>
-                                        <th className="sales-import-items-th">Subtotal</th>
+                                        <th className="sales-import-items-th num">Qty sold</th>
+                                        <th className="sales-import-items-th num">Unit price</th>
+                                        <th className="sales-import-items-th num">Subtotal</th>
                                       </tr>
                                     </thead>
                                     <tbody>
                                       {lineItems.map((item) => {
-                                        const unitPrice = item.quantity_sold > 0
-                                          ? Number(item.subtotal) / Number(item.quantity_sold)
-                                          : Number(item.Product?.product_price || 0);
+                                        const unitPrice =
+                                          item.quantity_sold > 0
+                                            ? Number(item.subtotal) / Number(item.quantity_sold)
+                                            : Number(item.Product?.product_price || 0);
                                         return (
-                                          <tr key={item.sales_list_id} className="sales-import-items-row">
+                                          <tr
+                                            key={item.sales_list_id}
+                                            className="sales-import-items-row"
+                                          >
                                             <td className="sales-import-items-td sales-import-items-product">
-                                              {item.Product?.product_name || `Product #${item.sales_list_id}`}
+                                              {item.Product?.product_name ||
+                                                `Product #${item.sales_list_id}`}
                                             </td>
-                                            <td className="sales-import-items-td">{item.quantity_sold}</td>
-                                            <td className="sales-import-items-td sales-import-items-unit-price">
+                                            <td className="sales-import-items-td num">
+                                              {item.quantity_sold}
+                                            </td>
+                                            <td className="sales-import-items-td sales-import-items-unit-price num">
                                               RM {unitPrice.toFixed(2)}
                                             </td>
-                                            <td className="sales-import-items-td sales-import-items-subtotal">
+                                            <td className="sales-import-items-td sales-import-items-subtotal num">
                                               RM {Number(item.subtotal || 0).toFixed(2)}
                                             </td>
                                           </tr>
@@ -888,14 +1036,15 @@ export default function SalesImport() {
         )}
 
         {/* Pagination Controls */}
-        <div id="sales-import-pagination">
-          <span id="sales-import-pagination-info">
-            Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> ({totalSalesCount} total records)
+        <div id="sales-import-pagination" className="card-footer">
+          <span id="sales-import-pagination-info" className="muted tabular">
+            Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> ({totalSalesCount}{' '}
+            records)
           </span>
           <div id="sales-import-pagination-buttons">
             <button
               id="sales-import-prev-btn"
-              className={`sales-import-page-btn${currentPage <= 1 ? ' is-boundary' : ''}`}
+              className="btn btn-sm btn-outline sales-import-page-btn"
               type="button"
               disabled={currentPage <= 1 || isLoadingHistory}
               onClick={() => {
@@ -903,11 +1052,12 @@ export default function SalesImport() {
                 setCurrentPage((p) => Math.max(1, p - 1));
               }}
             >
-              ← Previous
+              <ChevronLeft aria-hidden="true" />
+              <span>Previous</span>
             </button>
             <button
               id="sales-import-next-btn"
-              className={`sales-import-page-btn${currentPage >= totalPages ? ' is-boundary' : ''}`}
+              className="btn btn-sm btn-outline sales-import-page-btn"
               type="button"
               disabled={currentPage >= totalPages || isLoadingHistory}
               onClick={() => {
@@ -915,7 +1065,8 @@ export default function SalesImport() {
                 setCurrentPage((p) => Math.min(totalPages, p + 1));
               }}
             >
-              Next →
+              <span>Next</span>
+              <ChevronRight aria-hidden="true" />
             </button>
           </div>
         </div>

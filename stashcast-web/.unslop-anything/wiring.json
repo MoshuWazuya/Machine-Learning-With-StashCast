@@ -1,0 +1,2679 @@
+{
+  "version": 1,
+  "targets": [
+    "src",
+    "index.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/App.css",
+      "file": "src/App.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/App.jsx",
+      "file": "src/App.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsSidebarOpen",
+      "line": 175,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTheme",
+      "line": 192,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleLogout",
+      "line": 203,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsSidebarOpen",
+      "line": 214,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.stopPropagation",
+      "line": 218,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsSidebarOpen",
+      "line": 225,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigateTo",
+      "line": 240,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleLogout",
+      "line": 255,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onNavigate navigateTo",
+      "line": 268,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onNavigate navigateTo",
+      "line": 270,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onThemeChange setTheme",
+      "line": 275,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onThemeChange setTheme",
+      "line": 282,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-auth-loading",
+      "line": 147,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-role-loading",
+      "line": 159,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-shell",
+      "line": 169,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-header",
+      "line": 171,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-header-left",
+      "line": 172,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-menu-btn",
+      "line": 174,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-header-brand",
+      "line": 180,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-brand-name",
+      "line": 181,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-brand-divider",
+      "line": 182,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-page-title",
+      "line": 183,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-header-right",
+      "line": 187,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-theme-toggle-btn",
+      "line": 190,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-role-label",
+      "line": 198,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-role-value",
+      "line": 199,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-header-logout-btn",
+      "line": 202,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-backdrop",
+      "line": 213,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar",
+      "line": 217,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-top",
+      "line": 220,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-header",
+      "line": 221,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-title",
+      "line": 222,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-close-btn",
+      "line": 224,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-nav",
+      "line": 232,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-footer",
+      "line": 249,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-user",
+      "line": 250,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-user-email",
+      "line": 251,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-sidebar-logout-btn",
+      "line": 254,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "app-main",
+      "line": 265,
+      "file": "src/App.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/Dashboard.css",
+      "file": "src/Dashboard.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Dashboard.jsx",
+      "file": "src/Dashboard.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigate",
+      "line": 175,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigate",
+      "line": 235,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleSelectSpotlightItem",
+      "line": 253,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleHorizonChange",
+      "line": 274,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick pickRandomItems",
+      "line": 369,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigate",
+      "line": 376,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-page",
+      "line": 162,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-low-stock-banner",
+      "line": 166,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-low-stock-text",
+      "line": 167,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-review-stock-btn",
+      "line": 173,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-grid",
+      "line": 183,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-total-products",
+      "line": 184,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-total-products-value",
+      "line": 186,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-low-stock",
+      "line": 190,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-low-stock-value",
+      "line": 193,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-inventory-value",
+      "line": 201,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-inventory-value-amount",
+      "line": 203,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-restock-cost",
+      "line": 209,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-kpi-restock-cost-amount",
+      "line": 211,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-charts-grid",
+      "line": 221,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-card",
+      "line": 223,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-header",
+      "line": 225,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-heading",
+      "line": 226,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-title",
+      "line": 227,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-subtitle",
+      "line": 228,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-open-forecast-btn",
+      "line": 233,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-choices",
+      "line": 243,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-controls",
+      "line": 263,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-horizon-buttons",
+      "line": 264,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-stats",
+      "line": 283,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-total-badge",
+      "line": 285,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-mae-badge",
+      "line": 290,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-horizon-notice",
+      "line": 300,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-loading",
+      "line": 308,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-error",
+      "line": 312,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-spotlight-chart",
+      "line": 316,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-category-card",
+      "line": 331,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-category-heading",
+      "line": 332,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-category-title",
+      "line": 333,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-category-subtitle",
+      "line": 334,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-category-chart",
+      "line": 339,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-card",
+      "line": 357,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-header",
+      "line": 358,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-heading",
+      "line": 359,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-title",
+      "line": 360,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-subtitle",
+      "line": 361,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-actions",
+      "line": 365,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-shuffle-btn",
+      "line": 367,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-view-inventory-btn",
+      "line": 374,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-table",
+      "line": 383,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "dashboard-snapshot-thead-row",
+      "line": 385,
+      "file": "src/Dashboard.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/FloatingAI.css",
+      "file": "src/FloatingAI.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/FloatingAI.jsx",
+      "file": "src/FloatingAI.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsOpen",
+      "line": 60,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick sendQuestion",
+      "line": 89,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 97,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setChatInput",
+      "line": 102,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsOpen",
+      "line": 119,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-container",
+      "line": 48,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-panel",
+      "line": 51,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-header",
+      "line": 53,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-header-info",
+      "line": 54,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-title",
+      "line": 55,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-subtitle",
+      "line": 56,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-close-btn",
+      "line": 59,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-response-area",
+      "line": 68,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-thinking",
+      "line": 70,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-empty",
+      "line": 74,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-quick-prompts",
+      "line": 81,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-form",
+      "line": 97,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-input",
+      "line": 99,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-send-btn",
+      "line": 106,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-toggle-btn",
+      "line": 118,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "floating-ai-toggle-label",
+      "line": 121,
+      "file": "src/FloatingAI.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/Forecast.css",
+      "file": "src/Forecast.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Forecast.jsx",
+      "file": "src/Forecast.jsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "_",
+      "line": 430,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleHorizonChange",
+      "line": 237,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleProductChange",
+      "line": 254,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setRestockFilter",
+      "line": 363,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDownloadCSV",
+      "line": 372,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleInspectFromTable",
+      "line": 437,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-page",
+      "line": 214,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-workspace-card",
+      "line": 217,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-workspace-header",
+      "line": 218,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-workspace-heading",
+      "line": 219,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-title",
+      "line": 220,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-subtitle",
+      "line": 221,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-horizon-buttons",
+      "line": 227,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-product-bar",
+      "line": 247,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-product-label",
+      "line": 248,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-product-select",
+      "line": 252,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-mae-badge",
+      "line": 265,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-horizon-notice",
+      "line": 273,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stats-grid",
+      "line": 281,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-stock",
+      "line": 282,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-stock-value",
+      "line": 284,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-predicted",
+      "line": 289,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-predicted-value",
+      "line": 293,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-shortfall",
+      "line": 298,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-shortfall-value",
+      "line": 303,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-cost",
+      "line": 310,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-stat-cost-value",
+      "line": 314,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-chart-loading",
+      "line": 323,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-chart-error",
+      "line": 327,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-main-chart",
+      "line": 331,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-card",
+      "line": 346,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-header",
+      "line": 347,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-heading",
+      "line": 348,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-title",
+      "line": 349,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-subtitle",
+      "line": 350,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-total-restock-cost",
+      "line": 352,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-actions",
+      "line": 358,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-urgent-filter-btn",
+      "line": 360,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-download-csv-btn",
+      "line": 369,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-summary-loading",
+      "line": 380,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-summary-error",
+      "line": 384,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-table-wrapper",
+      "line": 388,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-table",
+      "line": 389,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "forecast-restock-thead-row",
+      "line": 391,
+      "file": "src/Forecast.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/index.css",
+      "file": "src/index.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Inventory.css",
+      "file": "src/Inventory.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Inventory.jsx",
+      "file": "src/Inventory.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick openAddModal",
+      "line": 229,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStatusMessage",
+      "line": 245,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSearchQuery",
+      "line": 259,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSelectedCategory",
+      "line": 266,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLowStockOnly",
+      "line": 280,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick openRestockModal",
+      "line": 350,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigate",
+      "line": 357,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick isSubmitting",
+      "line": 376,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.stopPropagation",
+      "line": 381,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleAddSubmit",
+      "line": 384,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewItem",
+      "line": 395,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewItem",
+      "line": 408,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewItem",
+      "line": 430,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewItem",
+      "line": 447,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewItem",
+      "line": 461,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIsAddModalOpen",
+      "line": 478,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick isSubmitting",
+      "line": 500,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.stopPropagation",
+      "line": 505,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleRestockSubmit",
+      "line": 512,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRestockCost",
+      "line": 525,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRestockQty",
+      "line": 540,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setRestockProduct",
+      "line": 568,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-loading",
+      "line": 210,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-page",
+      "line": 217,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-header-card",
+      "line": 219,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-header-info",
+      "line": 220,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-title",
+      "line": 221,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-subtitle",
+      "line": 222,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-item-btn",
+      "line": 227,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-status-banner",
+      "line": 238,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-status-text",
+      "line": 241,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-status-close-btn",
+      "line": 243,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-toolbar",
+      "line": 253,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-filters",
+      "line": 254,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-search-input",
+      "line": 256,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-category-select",
+      "line": 264,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-low-stock-filter-btn",
+      "line": 277,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-count",
+      "line": 286,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-table-card",
+      "line": 292,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-table",
+      "line": 293,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-thead-row",
+      "line": 295,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-empty-row",
+      "line": 307,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-empty-cell",
+      "line": 308,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-modal-backdrop",
+      "line": 374,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-modal",
+      "line": 379,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-modal-title",
+      "line": 383,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-form",
+      "line": 384,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-name-group",
+      "line": 385,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-name-input",
+      "line": 390,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-category-group",
+      "line": 400,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-category-select",
+      "line": 405,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-cost-group",
+      "line": 418,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-cost-input",
+      "line": 423,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-stock-grid",
+      "line": 435,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-stock-group",
+      "line": 436,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-stock-input",
+      "line": 441,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-reorder-group",
+      "line": 450,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-reorder-input",
+      "line": 455,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-markup-preview",
+      "line": 467,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-modal-actions",
+      "line": 472,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-cancel-btn",
+      "line": 474,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-add-submit-btn",
+      "line": 483,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-modal-backdrop",
+      "line": 498,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-modal",
+      "line": 503,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-modal-title",
+      "line": 507,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-modal-subtitle",
+      "line": 508,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-form",
+      "line": 512,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-cost-group",
+      "line": 513,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-cost-input",
+      "line": 518,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-qty-group",
+      "line": 529,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-qty-input",
+      "line": 534,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-preview",
+      "line": 545,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-preview-stock-row",
+      "line": 546,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-preview-stock",
+      "line": 548,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-preview-price-row",
+      "line": 554,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-preview-price",
+      "line": 556,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-modal-actions",
+      "line": 562,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-cancel-btn",
+      "line": 564,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "inventory-restock-submit-btn",
+      "line": 573,
+      "file": "src/Inventory.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/Login.css",
+      "file": "src/Login.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Login.jsx",
+      "file": "src/Login.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleLogin",
+      "line": 43,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEmail",
+      "line": 54,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPassword",
+      "line": 69,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-page",
+      "line": 28,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-card",
+      "line": 29,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-header",
+      "line": 30,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-title",
+      "line": 31,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-subtitle",
+      "line": 32,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-error-banner",
+      "line": 38,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-form",
+      "line": 43,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-email-group",
+      "line": 44,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-email-label",
+      "line": 45,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-email-input",
+      "line": 49,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-password-group",
+      "line": 59,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-password-label",
+      "line": 60,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-password-input",
+      "line": 64,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "login-submit-btn",
+      "line": 75,
+      "file": "src/Login.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/main.jsx",
+      "file": "src/main.jsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/MarkupConfig.css",
+      "file": "src/MarkupConfig.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/MarkupConfig.jsx",
+      "file": "src/MarkupConfig.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleMarkupInput",
+      "line": 169,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleSaveMarkup",
+      "line": 180,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setExpandedCatId",
+      "line": 187,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-loading",
+      "line": 98,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-page",
+      "line": 105,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-header-card",
+      "line": 107,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-title",
+      "line": 108,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-subtitle",
+      "line": 109,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-status-banner",
+      "line": 117,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-table-card",
+      "line": 125,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-table",
+      "line": 126,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "markup-thead-row",
+      "line": 128,
+      "file": "src/MarkupConfig.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/POS.css",
+      "file": "src/POS.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/POS.jsx",
+      "file": "src/POS.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStatusMessage",
+      "line": 228,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSearchQuery",
+      "line": 249,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick addToCart",
+      "line": 263,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setCart",
+      "line": 290,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateCartQty",
+      "line": 320,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick updateCartQty",
+      "line": 330,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick removeFromCart",
+      "line": 339,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCheckout",
+      "line": 358,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-page",
+      "line": 217,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-status-banner",
+      "line": 221,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-status-text",
+      "line": 224,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-status-close-btn",
+      "line": 226,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-workspace",
+      "line": 235,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-catalog-card",
+      "line": 237,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-catalog-header",
+      "line": 238,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-catalog-heading",
+      "line": 239,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-catalog-title",
+      "line": 240,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-catalog-subtitle",
+      "line": 241,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-search-input",
+      "line": 246,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-product-grid",
+      "line": 254,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-card",
+      "line": 282,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-header",
+      "line": 283,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-title",
+      "line": 284,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-clear-cart-btn",
+      "line": 287,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-empty",
+      "line": 298,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-items",
+      "line": 302,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-total-row",
+      "line": 347,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-total-label",
+      "line": 348,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-cart-total-value",
+      "line": 349,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "pos-checkout-btn",
+      "line": 355,
+      "file": "src/POS.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/SalesImport.css",
+      "file": "src/SalesImport.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/SalesImport.jsx",
+      "file": "src/SalesImport.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDownloadTemplate",
+      "line": 513,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStatusMessage",
+      "line": 529,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleFileChange",
+      "line": 551,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleClearFile",
+      "line": 557,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSkipDuplicateDates",
+      "line": 574,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDeductStock",
+      "line": 591,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleClearFile",
+      "line": 713,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleConfirmImport",
+      "line": 722,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFilterFromDate",
+      "line": 750,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFilterToDate",
+      "line": 763,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFilterFromDate",
+      "line": 773,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleSaleItems",
+      "line": 824,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setExpandedSaleId",
+      "line": 901,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setExpandedSaleId",
+      "line": 913,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-loading",
+      "line": 492,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-page",
+      "line": 499,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-header-card",
+      "line": 502,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-header-info",
+      "line": 503,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-title",
+      "line": 504,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-subtitle",
+      "line": 505,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-template-btn",
+      "line": 511,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-status-banner",
+      "line": 522,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-status-text",
+      "line": 525,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-status-close-btn",
+      "line": 527,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-upload-card",
+      "line": 537,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-dropzone",
+      "line": 538,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-dropzone-title",
+      "line": 539,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-dropzone-hint",
+      "line": 542,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-file-controls",
+      "line": 545,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-file-input",
+      "line": 547,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-clear-file-btn",
+      "line": 555,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-options-grid",
+      "line": 567,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-skip-duplicates-option",
+      "line": 568,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-skip-duplicates-checkbox",
+      "line": 570,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-deduct-stock-option",
+      "line": 585,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-deduct-stock-checkbox",
+      "line": 587,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-checking-text",
+      "line": 605,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-section",
+      "line": 609,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-summary-grid",
+      "line": 610,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-stat-ready",
+      "line": 611,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-stat-duplicates",
+      "line": 618,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-stat-invalid",
+      "line": 633,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-stat-revenue",
+      "line": 644,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-table-wrapper",
+      "line": 653,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-table",
+      "line": 654,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-thead-row",
+      "line": 656,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-note",
+      "line": 703,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-preview-actions",
+      "line": 708,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-cancel-btn",
+      "line": 710,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-confirm-btn",
+      "line": 718,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-card",
+      "line": 732,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-header",
+      "line": 733,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-heading",
+      "line": 734,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-title",
+      "line": 735,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-subtitle",
+      "line": 736,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-date-filters",
+      "line": 742,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-from-date",
+      "line": 746,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-to-date",
+      "line": 759,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-reset-dates-btn",
+      "line": 771,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-loading",
+      "line": 786,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-empty",
+      "line": 788,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-table-wrapper",
+      "line": 792,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-table",
+      "line": 793,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-history-thead-row",
+      "line": 795,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-pagination",
+      "line": 891,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-pagination-info",
+      "line": 892,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-pagination-buttons",
+      "line": 895,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-prev-btn",
+      "line": 897,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "sales-import-next-btn",
+      "line": 909,
+      "file": "src/SalesImport.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/Settings.css",
+      "file": "src/Settings.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/Settings.jsx",
+      "file": "src/Settings.jsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStatusMessage",
+      "line": 158,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onThemeChange",
+      "line": 186,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveProfile",
+      "line": 207,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFullName",
+      "line": 219,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleChangePassword",
+      "line": 244,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNewPassword",
+      "line": 257,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setConfirmPassword",
+      "line": 272,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handlePrefChange",
+      "line": 339,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handlePrefChange",
+      "line": 358,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-loading",
+      "line": 129,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-loading-text",
+      "line": 130,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-page",
+      "line": 136,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-header-card",
+      "line": 139,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-header-info",
+      "line": 140,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-title",
+      "line": 141,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-subtitle",
+      "line": 142,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-status-banner",
+      "line": 151,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-status-text",
+      "line": 154,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-status-close-btn",
+      "line": 156,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-appearance-card",
+      "line": 166,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-appearance-heading",
+      "line": 167,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-appearance-title",
+      "line": 168,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-appearance-subtitle",
+      "line": 169,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-theme-options",
+      "line": 174,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-account-card",
+      "line": 197,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-account-heading",
+      "line": 198,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-account-title",
+      "line": 199,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-account-subtitle",
+      "line": 200,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-account-forms-grid",
+      "line": 205,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-profile-form",
+      "line": 207,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-display-name-group",
+      "line": 209,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-display-name-input",
+      "line": 214,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-email-group",
+      "line": 222,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-email-input",
+      "line": 227,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-save-name-btn",
+      "line": 235,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-password-form",
+      "line": 244,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-new-password-group",
+      "line": 246,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-new-password-input",
+      "line": 251,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-confirm-password-group",
+      "line": 261,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-confirm-password-input",
+      "line": 266,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-update-password-btn",
+      "line": 277,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-staff-section",
+      "line": 288,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-staff-heading",
+      "line": 289,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-staff-table-wrapper",
+      "line": 292,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-staff-table",
+      "line": 293,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-staff-thead-row",
+      "line": 295,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-prefs-card",
+      "line": 322,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-prefs-heading",
+      "line": 323,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-prefs-title",
+      "line": 324,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-prefs-subtitle",
+      "line": 325,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-prefs-grid",
+      "line": 330,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-default-horizon-group",
+      "line": 331,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-default-horizon-select",
+      "line": 336,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-default-reorder-group",
+      "line": 347,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-default-reorder-input",
+      "line": 352,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-currency-group",
+      "line": 362,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-currency-input",
+      "line": 367,
+      "file": "src/Settings.jsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/supabase.js",
+      "file": "src/supabase.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/favicon.svg",
+      "line": 5,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "root",
+      "line": 10,
+      "file": "index.html"
+    }
+  ]
+}

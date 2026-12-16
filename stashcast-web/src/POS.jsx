@@ -1,4 +1,15 @@
 import { useState, useEffect } from 'react';
+import {
+  Search,
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  ShoppingCart,
+  CheckCircle2,
+  CircleAlert,
+  RefreshCw,
+} from 'lucide-react';
 import { supabase } from './supabase';
 import './POS.css';
 
@@ -13,6 +24,8 @@ export default function POS() {
   const [searchQuery, setSearchQuery] = useState('');
   const [staffId, setStaffId] = useState(2);
   const [staffName, setStaffName] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
@@ -21,12 +34,19 @@ export default function POS() {
   }, []);
 
   async function loadPOSData() {
+    setIsLoading(true);
+    setLoadError(null);
     const [prodRes, userRes] = await Promise.all([
       supabase.from('Product').select('*').order('product_name'),
       supabase.auth.getUser(),
     ]);
 
-    if (prodRes.data) setProducts(prodRes.data);
+    if (prodRes.error) {
+      console.error('POS load error:', prodRes.error);
+      setLoadError(prodRes.error.message || 'Could not load products from Supabase.');
+    } else if (prodRes.data) {
+      setProducts(prodRes.data);
+    }
 
     const email = userRes?.data?.user?.email;
     if (email) {
@@ -40,13 +60,15 @@ export default function POS() {
         setStaffName(staff.full_name);
       }
     }
+    setIsLoading(false);
   }
 
   async function fetchProducts() {
-    const { data } = await supabase
-      .from('Product')
-      .select('*')
-      .order('product_name');
+    const { data, error } = await supabase.from('Product').select('*').order('product_name');
+    if (error) {
+      setLoadError(error.message || 'Could not refresh product stock.');
+      return;
+    }
     if (data) setProducts(data);
   }
 
@@ -68,9 +90,7 @@ export default function POS() {
           return prev;
         }
         return prev.map((item) =>
-          item.product_id === product.product_id
-            ? { ...item, qty: item.qty + 1 }
-            : item
+          item.product_id === product.product_id ? { ...item, qty: item.qty + 1 } : item
         );
       }
       return [...prev, { ...product, qty: 1 }];
@@ -214,100 +234,143 @@ export default function POS() {
   const cartTotal = cart.reduce((sum, item) => sum + Number(item.product_price) * item.qty, 0);
 
   return (
-    <div id="pos-page">
-      {/* Feedback Banner */}
+    <div id="pos-page" className="page">
+      {loadError && (
+        <div className="alert alert-destructive" role="alert">
+          <CircleAlert aria-hidden="true" />
+          <div className="alert-body">Could not load POS catalog: {loadError}</div>
+          <button type="button" className="btn btn-sm btn-outline" onClick={loadPOSData}>
+            <RefreshCw aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       {statusMessage && (
         <div
           id="pos-status-banner"
-          className={`pos-status-banner is-${statusMessage.type}`}
+          className={`alert ${
+            statusMessage.type === 'success' ? 'alert-success' : 'alert-destructive'
+          } is-${statusMessage.type}`}
+          role={statusMessage.type === 'error' ? 'alert' : 'status'}
         >
-          <span id="pos-status-text">{statusMessage.text}</span>
+          {statusMessage.type === 'success' ? (
+            <CheckCircle2 aria-hidden="true" />
+          ) : (
+            <CircleAlert aria-hidden="true" />
+          )}
+          <span id="pos-status-text" className="alert-body">
+            {statusMessage.text}
+          </span>
           <button
             id="pos-status-close-btn"
+            className="btn btn-ghost btn-icon btn-xs"
             type="button"
+            aria-label="Dismiss message"
             onClick={() => setStatusMessage(null)}
           >
-            ✕
+            <X aria-hidden="true" />
           </button>
         </div>
       )}
 
       <div id="pos-workspace">
         {/* Product Grid */}
-        <div id="pos-catalog-card">
-          <div id="pos-catalog-header">
+        <div id="pos-catalog-card" className="card">
+          <div id="pos-catalog-header" className="card-header">
             <div id="pos-catalog-heading">
-              <h2 id="pos-catalog-title">POS Catalog</h2>
-              <div id="pos-catalog-subtitle">
-                Click any product to add to order{staffName ? ` · Cashier: ${staffName}` : ''}
+              <div className="pos-heading-row">
+                <h2 id="pos-catalog-title" className="card-title">POS catalog</h2>
+                {staffName && <span className="badge badge-outline">Cashier: {staffName}</span>}
               </div>
+              <p id="pos-catalog-subtitle" className="card-description">
+                Select a product to add to the order
+              </p>
             </div>
-            <input
-              id="pos-search-input"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products..."
-            />
+            <div className="input-with-icon pos-search-wrap">
+              <Search aria-hidden="true" />
+              <input
+                id="pos-search-input"
+                className="input"
+                type="text"
+                aria-label="Search products"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products…"
+              />
+            </div>
           </div>
 
-          <div id="pos-product-grid">
-            {filteredProducts.map((p) => {
-              const outOfStock = p.current_stock <= 0;
-              const isLow = p.current_stock < p.reorder_level;
-              return (
-                <button
-                  key={p.product_id}
-                  type="button"
-                  disabled={outOfStock}
-                  onClick={() => addToCart(p)}
-                  className={`pos-product-card${outOfStock ? ' is-out-of-stock' : ''}`}
-                >
-                  <div className="pos-product-name">
-                    {p.product_name}
-                  </div>
-                  <div className="pos-product-meta">
-                    <strong>RM {Number(p.product_price).toFixed(2)}</strong>
-                    <span className={`pos-product-stock ${outOfStock || isLow ? 'is-low' : 'is-ok'}`}>
-                      {outOfStock ? 'Out of stock' : `${p.current_stock} left`}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+          {isLoading ? (
+            <div className="state">Loading catalog…</div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="state">
+              {loadError ? 'Catalog unavailable.' : 'No products match your search.'}
+            </div>
+          ) : (
+            <div id="pos-product-grid">
+              {filteredProducts.map((p) => {
+                const outOfStock = p.current_stock <= 0;
+                const isLow = p.current_stock < p.reorder_level;
+                return (
+                  <button
+                    key={p.product_id}
+                    type="button"
+                    disabled={outOfStock}
+                    onClick={() => addToCart(p)}
+                    className={`pos-product-card${outOfStock ? ' is-out-of-stock' : ''}`}
+                  >
+                    <div className="pos-product-name">{p.product_name}</div>
+                    <div className="pos-product-meta">
+                      <strong className="tabular">RM {Number(p.product_price).toFixed(2)}</strong>
+                      <span
+                        className={`badge ${
+                          outOfStock
+                            ? 'badge-destructive'
+                            : isLow
+                            ? 'badge-warning'
+                            : 'badge-secondary'
+                        }`}
+                      >
+                        {outOfStock ? 'Out of stock' : `${p.current_stock} left`}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Shopping Cart */}
-        <div id="pos-cart-card">
-          <div id="pos-cart-header">
-            <h2 id="pos-cart-title">Current Order</h2>
+        <div id="pos-cart-card" className="card">
+          <div id="pos-cart-header" className="card-header">
+            <h2 id="pos-cart-title" className="card-title">Current order</h2>
             {cart.length > 0 && (
               <button
                 id="pos-clear-cart-btn"
+                className="btn btn-xs btn-ghost"
                 type="button"
                 disabled={isCheckingOut}
                 onClick={() => setCart([])}
               >
-                Clear Cart
+                Clear cart
               </button>
             )}
           </div>
 
           {cart.length === 0 ? (
-            <p id="pos-cart-empty">
-              Cart is empty. Select items from the catalog to start a sale.
-            </p>
+            <div id="pos-cart-empty" className="state">
+              <ShoppingCart aria-hidden="true" />
+              <span>Select items from the catalog to start a sale.</span>
+            </div>
           ) : (
             <div id="pos-cart-items">
               {cart.map((item) => (
-                <div
-                  key={item.product_id}
-                  className="pos-cart-item"
-                >
+                <div key={item.product_id} className="pos-cart-item">
                   <div className="pos-cart-item-top">
                     <span className="pos-cart-item-name">{item.product_name}</span>
-                    <strong className="pos-cart-item-subtotal">
+                    <strong className="pos-cart-item-subtotal tabular">
                       RM {(Number(item.product_price) * item.qty).toFixed(2)}
                     </strong>
                   </div>
@@ -316,29 +379,31 @@ export default function POS() {
                     <div className="pos-qty-group">
                       <button
                         type="button"
-                        className="pos-qty-btn"
+                        className="btn btn-xs btn-outline btn-icon pos-qty-btn"
+                        aria-label={`Decrease quantity for ${item.product_name}`}
                         onClick={() => updateCartQty(item.product_id, -1)}
                       >
-                        −
+                        <Minus aria-hidden="true" />
                       </button>
-                      <span className="pos-qty-value">
-                        {item.qty}
-                      </span>
+                      <span className="pos-qty-value tabular">{item.qty}</span>
                       <button
                         type="button"
-                        className="pos-qty-btn"
+                        className="btn btn-xs btn-outline btn-icon pos-qty-btn"
+                        aria-label={`Increase quantity for ${item.product_name}`}
                         onClick={() => updateCartQty(item.product_id, 1)}
                       >
-                        +
+                        <Plus aria-hidden="true" />
                       </button>
                     </div>
 
                     <button
                       type="button"
-                      className="pos-remove-item-btn"
+                      className="btn btn-xs btn-ghost pos-remove-item-btn"
+                      aria-label={`Remove ${item.product_name}`}
                       onClick={() => removeFromCart(item.product_id)}
                     >
-                      Remove
+                      <Trash2 aria-hidden="true" />
+                      <span>Remove</span>
                     </button>
                   </div>
                 </div>
@@ -346,18 +411,19 @@ export default function POS() {
 
               <div id="pos-cart-total-row">
                 <span id="pos-cart-total-label">Total</span>
-                <span id="pos-cart-total-value">
+                <span id="pos-cart-total-value" className="tabular">
                   RM {cartTotal.toFixed(2)}
                 </span>
               </div>
 
               <button
                 id="pos-checkout-btn"
+                className="btn btn-lg btn-block"
                 type="button"
                 disabled={isCheckingOut}
                 onClick={handleCheckout}
               >
-                {isCheckingOut ? 'Processing Sale...' : 'Complete Sale'}
+                {isCheckingOut ? 'Processing sale…' : 'Complete sale'}
               </button>
             </div>
           )}

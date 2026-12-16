@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { supabase } from './supabase';
 import './Login.css';
 
@@ -28,27 +29,30 @@ export default function Login() {
     <div id="login-page">
       <div id="login-card">
         <div id="login-header">
-          <h2 id="login-title">StashCast</h2>
+          <img src="/stashcast-logo.png" alt="" id="login-logo" />
+          <h1 id="login-title">Sign in to StashCast</h1>
           <p id="login-subtitle">
-            Sign in with your Manager or Cashier account
+            Use your manager or cashier account
           </p>
         </div>
 
         {errorMessage && (
-          <div id="login-error-banner">
-            {errorMessage}
+          <div id="login-error-banner" className="alert alert-destructive" role="alert">
+            <CircleAlert aria-hidden="true" />
+            <span className="alert-body">{errorMessage}</span>
           </div>
         )}
 
         <form id="login-form" onSubmit={handleLogin}>
-          <div id="login-email-group" className="login-field-group">
-            <label id="login-email-label" htmlFor="login-email-input" className="login-label">
-              Email Address
+          <div id="login-email-group" className="login-field-group field">
+            <label id="login-email-label" htmlFor="login-email-input" className="login-label label">
+              Email
             </label>
             <input
               id="login-email-input"
-              className="login-input"
+              className="login-input input"
               type="email"
+              autoComplete="email"
               placeholder="manager@stashcast.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -56,15 +60,15 @@ export default function Login() {
             />
           </div>
 
-          <div id="login-password-group" className="login-field-group">
-            <label id="login-password-label" htmlFor="login-password-input" className="login-label">
+          <div id="login-password-group" className="login-field-group field">
+            <label id="login-password-label" htmlFor="login-password-input" className="login-label label">
               Password
             </label>
             <input
               id="login-password-input"
-              className="login-input"
+              className="login-input input"
               type="password"
-              placeholder="Enter your password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -73,10 +77,11 @@ export default function Login() {
 
           <button
             id="login-submit-btn"
+            className="btn btn-block"
             type="submit"
             disabled={loading}
           >
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
       </div>

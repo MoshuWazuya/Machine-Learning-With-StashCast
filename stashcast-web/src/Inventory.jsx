@@ -1,4 +1,14 @@
 import { useState, useEffect } from 'react';
+import {
+  Plus,
+  Search,
+  X,
+  CheckCircle2,
+  CircleAlert,
+  TrendingUp,
+  PackagePlus,
+  RefreshCw,
+} from 'lucide-react';
 import { supabase } from './supabase';
 import './Inventory.css';
 
@@ -6,6 +16,7 @@ export default function Inventory({ onNavigate }) {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
 
   // Search & Filter States
@@ -32,23 +43,38 @@ export default function Inventory({ onNavigate }) {
 
   useEffect(() => {
     fetchInventoryData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!isAddModalOpen && !restockProduct) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        setIsAddModalOpen(false);
+        setRestockProduct(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isAddModalOpen, restockProduct, isSubmitting]);
 
   async function fetchInventoryData() {
     setIsLoading(true);
+    setLoadFailed(false);
     const [{ data: prodData, error: prodErr }, { data: catData, error: catErr }] = await Promise.all([
       supabase
         .from('Product')
         .select('*, Category(category_name, markup_percent)')
         .order('product_id'),
-      supabase
-        .from('Category')
-        .select('*')
-        .order('category_id'),
+      supabase.from('Category').select('*').order('category_id'),
     ]);
 
     if (prodErr || catErr) {
-      setStatusMessage({ type: 'error', text: 'Failed to load inventory data from Supabase.' });
+      setLoadFailed(true);
+      setStatusMessage({
+        type: 'error',
+        text: 'Could not load inventory data from Supabase.',
+      });
     } else {
       setProducts(prodData || []);
       setCategories(catData || []);
@@ -80,8 +106,20 @@ export default function Inventory({ onNavigate }) {
     const stock = parseInt(newItem.current_stock, 10);
     const reorder = parseInt(newItem.reorder_level, 10);
 
-    if (!name || isNaN(catId) || isNaN(cost) || cost <= 0 || isNaN(stock) || stock < 0 || isNaN(reorder) || reorder < 0) {
-      setStatusMessage({ type: 'error', text: 'Please fill in all fields with valid positive numbers.' });
+    if (
+      !name ||
+      isNaN(catId) ||
+      isNaN(cost) ||
+      cost <= 0 ||
+      isNaN(stock) ||
+      stock < 0 ||
+      isNaN(reorder) ||
+      reorder < 0
+    ) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please fill in all fields with valid positive numbers.',
+      });
       return;
     }
 
@@ -116,7 +154,7 @@ export default function Inventory({ onNavigate }) {
       await fetchInventoryData();
       setStatusMessage({
         type: 'success',
-        text: `Added "${name}" (Selling Price: RM ${sellingPrice.toFixed(2)} with ${markup}% markup).`,
+        text: `Added "${name}" (Selling price: RM ${sellingPrice.toFixed(2)} with ${markup}% markup).`,
       });
     } catch (err) {
       console.error('Add item error:', err);
@@ -141,7 +179,10 @@ export default function Inventory({ onNavigate }) {
     const addedQty = parseInt(restockQty, 10);
 
     if (isNaN(newCost) || newCost <= 0 || isNaN(addedQty) || addedQty <= 0) {
-      setStatusMessage({ type: 'error', text: 'Supplier cost and restock quantity must be greater than 0.' });
+      setStatusMessage({
+        type: 'error',
+        text: 'Supplier cost and restock quantity must be greater than 0.',
+      });
       return;
     }
 
@@ -168,7 +209,7 @@ export default function Inventory({ onNavigate }) {
       await fetchInventoryData();
       setStatusMessage({
         type: 'success',
-        text: `Restocked "${updatedName}" (+${addedQty} units → ${updatedStock} total). Updated selling price: RM ${newSellingPrice.toFixed(2)}.`,
+        text: `Restocked "${updatedName}" (+${addedQty} units, now ${updatedStock} total). Updated selling price: RM ${newSellingPrice.toFixed(2)}.`,
       });
     } catch (err) {
       console.error('Restock error:', err);
@@ -207,44 +248,64 @@ export default function Inventory({ onNavigate }) {
 
   if (isLoading) {
     return (
-      <div id="inventory-loading">
-        Loading master inventory...
+      <div id="inventory-loading" className="page">
+        <div className="state">Loading master inventory…</div>
       </div>
     );
   }
 
   return (
-    <div id="inventory-page">
-      {/* Header + Add New Item Button */}
-      <div id="inventory-header-card">
+    <div id="inventory-page" className="page">
+      <div id="inventory-header-card" className="page-header">
         <div id="inventory-header-info">
-          <h2 id="inventory-title">Master Inventory</h2>
-          <p id="inventory-subtitle">
-            Manage all {products.length} store products, add new items, and restock inventory with automatic category markup.
+          <h2 id="inventory-title" className="page-title">Inventory</h2>
+          <p id="inventory-subtitle" className="page-description">
+            Manage {products.length} products, add items, and restock with automatic category markup.
           </p>
         </div>
-        <button
-          id="inventory-add-item-btn"
-          type="button"
-          onClick={openAddModal}
-        >
-          + Add New Item
-        </button>
+        <div className="page-actions">
+          <button
+            id="inventory-add-item-btn"
+            className="btn"
+            type="button"
+            onClick={openAddModal}
+          >
+            <Plus aria-hidden="true" />
+            <span>Add product</span>
+          </button>
+        </div>
       </div>
 
-      {/* Feedback Banner */}
       {statusMessage && (
         <div
           id="inventory-status-banner"
-          className={`inventory-status-banner is-${statusMessage.type}`}
+          className={`alert ${
+            statusMessage.type === 'success' ? 'alert-success' : 'alert-destructive'
+          } is-${statusMessage.type}`}
+          role={statusMessage.type === 'error' ? 'alert' : 'status'}
         >
-          <span id="inventory-status-text">{statusMessage.text}</span>
+          {statusMessage.type === 'success' ? (
+            <CheckCircle2 aria-hidden="true" />
+          ) : (
+            <CircleAlert aria-hidden="true" />
+          )}
+          <span id="inventory-status-text" className="alert-body">
+            {statusMessage.text}
+          </span>
+          {loadFailed && (
+            <button type="button" className="btn btn-sm btn-outline" onClick={fetchInventoryData}>
+              <RefreshCw aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          )}
           <button
             id="inventory-status-close-btn"
+            className="btn btn-ghost btn-icon btn-xs"
             type="button"
+            aria-label="Dismiss message"
             onClick={() => setStatusMessage(null)}
           >
-            ✕
+            <X aria-hidden="true" />
           </button>
         </div>
       )}
@@ -252,20 +313,27 @@ export default function Inventory({ onNavigate }) {
       {/* Search & Filter Toolbar */}
       <div id="inventory-toolbar">
         <div id="inventory-filters">
-          <input
-            id="inventory-search-input"
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search product name..."
-          />
+          <div className="input-with-icon inventory-search-wrap">
+            <Search aria-hidden="true" />
+            <input
+              id="inventory-search-input"
+              className="input"
+              type="text"
+              aria-label="Search products"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products…"
+            />
+          </div>
 
           <select
             id="inventory-category-select"
+            className="select inventory-category-select"
+            aria-label="Filter by category"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
-            <option value="ALL">All Categories</option>
+            <option value="ALL">All categories</option>
             {categories.map((cat) => (
               <option key={cat.category_id} value={cat.category_id}>
                 {cat.category_name}
@@ -275,121 +343,146 @@ export default function Inventory({ onNavigate }) {
 
           <button
             id="inventory-low-stock-filter-btn"
-            className={lowStockOnly ? 'is-active' : ''}
+            className={`btn btn-sm ${lowStockOnly ? 'btn-destructive is-active' : 'btn-outline'}`}
             type="button"
+            aria-pressed={lowStockOnly}
             onClick={() => setLowStockOnly(!lowStockOnly)}
           >
-            Low Stock Only ({lowStockCount})
+            Low stock only ({lowStockCount})
           </button>
         </div>
 
-        <div id="inventory-count">
+        <div id="inventory-count" className="muted tabular">
           Showing <strong>{filteredProducts.length}</strong> of {products.length} items
         </div>
       </div>
 
       {/* Products Table */}
-      <div id="inventory-table-card">
-        <table id="inventory-table">
-          <thead>
-            <tr id="inventory-thead-row">
-              <th className="inventory-th">Product</th>
-              <th className="inventory-th">Category</th>
-              <th className="inventory-th">Cost Price</th>
-              <th className="inventory-th">Selling Price</th>
-              <th className="inventory-th">Stock</th>
-              <th className="inventory-th">Status</th>
-              <th className="inventory-th">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredProducts.length === 0 ? (
-              <tr id="inventory-empty-row">
-                <td id="inventory-empty-cell" colSpan={7}>
-                  No products match your current search or filter.
-                </td>
+      <div id="inventory-table-card" className="card">
+        <div className="table-wrap card-flush">
+          <table id="inventory-table" className="table">
+            <thead>
+              <tr id="inventory-thead-row">
+                <th className="inventory-th">Product</th>
+                <th className="inventory-th">Category</th>
+                <th className="inventory-th num">Cost price</th>
+                <th className="inventory-th num">Selling price</th>
+                <th className="inventory-th num">Stock</th>
+                <th className="inventory-th">Status</th>
+                <th className="inventory-th">Actions</th>
               </tr>
-            ) : (
-              filteredProducts.map((p) => {
-                const isLow = p.current_stock < p.reorder_level;
-                return (
-                  <tr key={p.product_id} className="inventory-row">
-                    <td className="inventory-cell inventory-cell-name">
-                      {p.product_name}
-                    </td>
-                    <td className="inventory-cell inventory-cell-category">
-                      {p.Category?.category_name || '—'}
-                      {p.Category?.markup_percent !== undefined && (
-                        <span className="inventory-markup-hint">
-                          ({p.Category.markup_percent}%)
+            </thead>
+            <tbody>
+              {filteredProducts.length === 0 ? (
+                <tr id="inventory-empty-row">
+                  <td id="inventory-empty-cell" colSpan={7}>
+                    <div className="state">
+                      {loadFailed
+                        ? 'Could not load inventory products.'
+                        : 'No products match your current search or filter.'}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                filteredProducts.map((p) => {
+                  const isLow = p.current_stock < p.reorder_level;
+                  return (
+                    <tr key={p.product_id} className="inventory-row">
+                      <td className="inventory-cell inventory-cell-name">{p.product_name}</td>
+                      <td className="inventory-cell inventory-cell-category">
+                        {p.Category?.category_name ? (
+                          <span className="inventory-cat-cell">
+                            <span className="badge badge-outline">{p.Category.category_name}</span>
+                            {p.Category.markup_percent !== undefined && (
+                              <span className="inventory-markup-hint tabular">
+                                {p.Category.markup_percent}%
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
+                      <td className="inventory-cell inventory-cell-cost num">
+                        RM {Number(p.cost_price).toFixed(2)}
+                      </td>
+                      <td className="inventory-cell inventory-cell-price num">
+                        RM {Number(p.product_price).toFixed(2)}
+                      </td>
+                      <td
+                        className={`inventory-cell inventory-cell-stock num ${
+                          isLow ? 'is-low' : 'is-ok'
+                        }`}
+                      >
+                        {p.current_stock}
+                        <span className="inventory-reorder-hint"> / min {p.reorder_level}</span>
+                      </td>
+                      <td className="inventory-cell">
+                        <span className={`badge ${isLow ? 'badge-destructive' : 'badge-success'}`}>
+                          {isLow ? 'Low stock' : 'In stock'}
                         </span>
-                      )}
-                    </td>
-                    <td className="inventory-cell inventory-cell-cost">
-                      RM {Number(p.cost_price).toFixed(2)}
-                    </td>
-                    <td className="inventory-cell inventory-cell-price">
-                      RM {Number(p.product_price).toFixed(2)}
-                    </td>
-                    <td className={`inventory-cell inventory-cell-stock ${isLow ? 'is-low' : 'is-ok'}`}>
-                      {p.current_stock}
-                      <span className="inventory-reorder-hint">
-                        / min {p.reorder_level}
-                      </span>
-                    </td>
-                    <td className="inventory-cell">
-                      <span className={`inventory-status-badge ${isLow ? 'is-low' : 'is-ok'}`}>
-                        {isLow ? 'LOW STOCK' : 'OK'}
-                      </span>
-                    </td>
-                    <td className="inventory-cell">
-                      <div className="inventory-row-actions">
-                        <button
-                          type="button"
-                          className="inventory-restock-btn"
-                          onClick={() => openRestockModal(p)}
-                        >
-                          Restock
-                        </button>
-                        <button
-                          type="button"
-                          className="inventory-forecast-btn"
-                          onClick={() => onNavigate?.('forecast', p.product_name)}
-                        >
-                          Forecast
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                      </td>
+                      <td className="inventory-cell">
+                        <div className="inventory-row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-outline inventory-restock-btn"
+                            onClick={() => openRestockModal(p)}
+                          >
+                            <PackagePlus aria-hidden="true" />
+                            <span>Restock</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost inventory-forecast-btn"
+                            onClick={() => onNavigate?.('forecast', p.product_name)}
+                          >
+                            <TrendingUp aria-hidden="true" />
+                            <span>Forecast</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* ADD NEW ITEM MODAL */}
       {isAddModalOpen && (
+        /* Keyboard users dismiss with Escape or Cancel */
+        /* unslop-anything-ignore clickable-div */
         <div
           id="inventory-add-modal-backdrop"
-          className="inventory-modal-backdrop"
+          className="dialog-backdrop inventory-modal-backdrop"
           onClick={() => !isSubmitting && setIsAddModalOpen(false)}
         >
+          {/* Inner container stops backdrop click propagation */}
+          {/* unslop-anything-ignore clickable-div */}
           <div
             id="inventory-add-modal"
-            className="inventory-modal"
+            className="dialog-content inventory-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inventory-add-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="inventory-add-modal-title">Add New Product</h3>
+            <h3 id="inventory-add-modal-title" className="dialog-title">
+              Add new product
+            </h3>
             <form id="inventory-add-form" className="inventory-modal-form" onSubmit={handleAddSubmit}>
-              <div id="inventory-add-name-group">
-                <label htmlFor="inventory-add-name-input" className="inventory-field-label">
-                  Product Name
+              <div id="inventory-add-name-group" className="field">
+                <label htmlFor="inventory-add-name-input" className="label inventory-field-label">
+                  Product name
                 </label>
                 <input
                   id="inventory-add-name-input"
-                  className="inventory-field-input"
+                  className="input inventory-field-input"
                   type="text"
+                  autoFocus
                   required
                   value={newItem.product_name}
                   onChange={(e) => setNewItem({ ...newItem, product_name: e.target.value })}
@@ -397,13 +490,13 @@ export default function Inventory({ onNavigate }) {
                 />
               </div>
 
-              <div id="inventory-add-category-group">
-                <label htmlFor="inventory-add-category-select" className="inventory-field-label">
+              <div id="inventory-add-category-group" className="field">
+                <label htmlFor="inventory-add-category-select" className="label inventory-field-label">
                   Category
                 </label>
                 <select
                   id="inventory-add-category-select"
-                  className="inventory-field-select"
+                  className="select inventory-field-select"
                   value={newItem.category_id}
                   onChange={(e) => setNewItem({ ...newItem, category_id: e.target.value })}
                 >
@@ -415,13 +508,13 @@ export default function Inventory({ onNavigate }) {
                 </select>
               </div>
 
-              <div id="inventory-add-cost-group">
-                <label htmlFor="inventory-add-cost-input" className="inventory-field-label">
-                  Supplier Cost Price (RM)
+              <div id="inventory-add-cost-group" className="field">
+                <label htmlFor="inventory-add-cost-input" className="label inventory-field-label">
+                  Supplier cost price (RM)
                 </label>
                 <input
                   id="inventory-add-cost-input"
-                  className="inventory-field-input"
+                  className="input tabular inventory-field-input"
                   type="number"
                   step="0.01"
                   min="0.01"
@@ -433,13 +526,13 @@ export default function Inventory({ onNavigate }) {
               </div>
 
               <div id="inventory-add-stock-grid">
-                <div id="inventory-add-stock-group">
-                  <label htmlFor="inventory-add-stock-input" className="inventory-field-label">
-                    Initial Stock
+                <div id="inventory-add-stock-group" className="field">
+                  <label htmlFor="inventory-add-stock-input" className="label inventory-field-label">
+                    Initial stock
                   </label>
                   <input
                     id="inventory-add-stock-input"
-                    className="inventory-field-input"
+                    className="input tabular inventory-field-input"
                     type="number"
                     min="0"
                     required
@@ -447,13 +540,13 @@ export default function Inventory({ onNavigate }) {
                     onChange={(e) => setNewItem({ ...newItem, current_stock: e.target.value })}
                   />
                 </div>
-                <div id="inventory-add-reorder-group">
-                  <label htmlFor="inventory-add-reorder-input" className="inventory-field-label">
-                    Reorder Level
+                <div id="inventory-add-reorder-group" className="field">
+                  <label htmlFor="inventory-add-reorder-input" className="label inventory-field-label">
+                    Reorder level
                   </label>
                   <input
                     id="inventory-add-reorder-input"
-                    className="inventory-field-input"
+                    className="input tabular inventory-field-input"
                     type="number"
                     min="0"
                     required
@@ -463,16 +556,19 @@ export default function Inventory({ onNavigate }) {
                 </div>
               </div>
 
-              {/* Auto-Markup Preview */}
-              <div id="inventory-add-markup-preview">
-                Auto-calculated Selling Price ({newItemMarkup}% markup):{' '}
-                <strong>{newItemPreviewPrice ? `RM ${newItemPreviewPrice}` : 'Enter cost price'}</strong>
+              <div id="inventory-add-markup-preview" className="alert alert-info">
+                <div className="alert-body">
+                  Selling price ({newItemMarkup}% markup):{' '}
+                  <strong className="tabular">
+                    {newItemPreviewPrice ? `RM ${newItemPreviewPrice}` : 'Enter cost price'}
+                  </strong>
+                </div>
               </div>
 
-              <div id="inventory-add-modal-actions" className="inventory-modal-actions">
+              <div id="inventory-add-modal-actions" className="dialog-footer inventory-modal-actions">
                 <button
                   id="inventory-add-cancel-btn"
-                  className="inventory-modal-cancel-btn"
+                  className="btn btn-outline inventory-modal-cancel-btn"
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setIsAddModalOpen(false)}
@@ -481,10 +577,11 @@ export default function Inventory({ onNavigate }) {
                 </button>
                 <button
                   id="inventory-add-submit-btn"
+                  className="btn"
                   type="submit"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Saving...' : 'Add Product'}
+                  {isSubmitting ? 'Saving…' : 'Add product'}
                 </button>
               </div>
             </form>
@@ -494,45 +591,61 @@ export default function Inventory({ onNavigate }) {
 
       {/* RESTOCK MODAL */}
       {restockProduct && (
+        /* Keyboard users dismiss with Escape or Cancel */
+        /* unslop-anything-ignore clickable-div */
         <div
           id="inventory-restock-modal-backdrop"
-          className="inventory-modal-backdrop"
+          className="dialog-backdrop inventory-modal-backdrop"
           onClick={() => !isSubmitting && setRestockProduct(null)}
         >
+          {/* Inner container stops backdrop click propagation */}
+          {/* unslop-anything-ignore clickable-div */}
           <div
             id="inventory-restock-modal"
-            className="inventory-modal"
+            className="dialog-content inventory-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="inventory-restock-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="inventory-restock-modal-title">Restock Product</h3>
-            <p id="inventory-restock-modal-subtitle">
-              {restockProduct.product_name} ({restockProduct.Category?.category_name})
-            </p>
+            <div>
+              <h3 id="inventory-restock-modal-title" className="dialog-title">
+                Restock product
+              </h3>
+              <p id="inventory-restock-modal-subtitle" className="dialog-description">
+                {restockProduct.product_name} ({restockProduct.Category?.category_name || 'Uncategorized'})
+              </p>
+            </div>
 
-            <form id="inventory-restock-form" className="inventory-modal-form" onSubmit={handleRestockSubmit}>
-              <div id="inventory-restock-cost-group">
-                <label htmlFor="inventory-restock-cost-input" className="inventory-field-label">
-                  New Supplier Cost (RM) — Current: RM {Number(restockProduct.cost_price).toFixed(2)}
+            <form
+              id="inventory-restock-form"
+              className="inventory-modal-form"
+              onSubmit={handleRestockSubmit}
+            >
+              <div id="inventory-restock-cost-group" className="field">
+                <label htmlFor="inventory-restock-cost-input" className="label inventory-field-label">
+                  New supplier cost (RM) — current RM {Number(restockProduct.cost_price).toFixed(2)}
                 </label>
                 <input
                   id="inventory-restock-cost-input"
-                  className="inventory-field-input"
+                  className="input tabular inventory-field-input"
                   type="number"
                   step="0.01"
                   min="0.01"
+                  autoFocus
                   required
                   value={restockCost}
                   onChange={(e) => setRestockCost(e.target.value)}
                 />
               </div>
 
-              <div id="inventory-restock-qty-group">
-                <label htmlFor="inventory-restock-qty-input" className="inventory-field-label">
-                  Quantity Receiving (Units)
+              <div id="inventory-restock-qty-group" className="field">
+                <label htmlFor="inventory-restock-qty-input" className="label inventory-field-label">
+                  Quantity receiving (units)
                 </label>
                 <input
                   id="inventory-restock-qty-input"
-                  className="inventory-field-input"
+                  className="input tabular inventory-field-input"
                   type="number"
                   min="1"
                   required
@@ -541,28 +654,36 @@ export default function Inventory({ onNavigate }) {
                 />
               </div>
 
-              {/* Live Restock & Markup Preview */}
-              <div id="inventory-restock-preview">
-                <div id="inventory-restock-preview-stock-row">
-                  Stock Level: <strong>{restockProduct.current_stock}</strong> →{' '}
-                  <strong id="inventory-restock-preview-stock">
-                    {!isNaN(parsedRestockQty) && parsedRestockQty > 0
-                      ? restockProduct.current_stock + parsedRestockQty
-                      : restockProduct.current_stock}
-                  </strong>
-                </div>
-                <div id="inventory-restock-preview-price-row">
-                  Selling Price ({restockMarkup}% markup): <strong>RM {Number(restockProduct.product_price).toFixed(2)}</strong> →{' '}
-                  <strong id="inventory-restock-preview-price">
-                    {restockPreviewPrice ? `RM ${restockPreviewPrice}` : '—'}
-                  </strong>
+              <div id="inventory-restock-preview" className="alert alert-info inventory-restock-preview">
+                <div className="alert-body">
+                  <div id="inventory-restock-preview-stock-row">
+                    Stock level: <strong className="tabular">{restockProduct.current_stock}</strong> to{' '}
+                    <strong id="inventory-restock-preview-stock" className="tabular">
+                      {!isNaN(parsedRestockQty) && parsedRestockQty > 0
+                        ? restockProduct.current_stock + parsedRestockQty
+                        : restockProduct.current_stock}
+                    </strong>
+                  </div>
+                  <div id="inventory-restock-preview-price-row">
+                    Selling price ({restockMarkup}% markup):{' '}
+                    <strong className="tabular">
+                      RM {Number(restockProduct.product_price).toFixed(2)}
+                    </strong>{' '}
+                    to{' '}
+                    <strong id="inventory-restock-preview-price" className="tabular">
+                      {restockPreviewPrice ? `RM ${restockPreviewPrice}` : '—'}
+                    </strong>
+                  </div>
                 </div>
               </div>
 
-              <div id="inventory-restock-modal-actions" className="inventory-modal-actions">
+              <div
+                id="inventory-restock-modal-actions"
+                className="dialog-footer inventory-modal-actions"
+              >
                 <button
                   id="inventory-restock-cancel-btn"
-                  className="inventory-modal-cancel-btn"
+                  className="btn btn-outline inventory-modal-cancel-btn"
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setRestockProduct(null)}
@@ -571,10 +692,11 @@ export default function Inventory({ onNavigate }) {
                 </button>
                 <button
                   id="inventory-restock-submit-btn"
+                  className="btn"
                   type="submit"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Updating...' : 'Confirm Restock'}
+                  {isSubmitting ? 'Updating…' : 'Confirm restock'}
                 </button>
               </div>
             </form>
